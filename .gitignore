@@ -7,3 +7,5 @@ scripts/
 .python-version
 *.pyc
 
+# Generated evaluation runs (historical figures remain tracked).
+results/runs/

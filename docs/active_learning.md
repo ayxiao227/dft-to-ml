@@ -8,7 +8,7 @@ The software does not assume an advantage over random sampling. See
 
 ## Local installation and bounded acceptance
 
-Run on branch `fix/pipeline-integrity-audit`, Python >=3.12, in the locked environment:
+Use Python >=3.12 in the locked environment:
 
 ```bash
 uv sync --locked
@@ -201,7 +201,7 @@ Prepare writes unique batch/attempt-safe conventional `molecules/gjf_files/<ID>`
 `scripts/txt_files/<ID>` layouts below `gaussian_attempts/<calculation_id>/`. Preserve
 the exact manifests, snapshots, seeds and source/generated mappings. Transfer files
 and submit only after human inspection using the existing Great Lakes conventions
-in README; the program never submits. `--mark-pending` records manual dispatch.
+in the [cluster workflow](workflows.md#hpc-transfer-and-execution); the program never submits. `--mark-pending` records manual dispatch.
 Full prior manifests survive interrupted appends; unverified orphan files fail
 visibly for review rather than being overwritten.
 
