@@ -1,12 +1,12 @@
 # DFT-to-ML
 
-Predicting molecular HOMO–LUMO gaps with RDKit and machine learning.
+Molecular-property prediction and active learning with DFT, RDKit, and Python.
 
 I started this project to learn how to connect computational chemistry with machine
 learning. It takes molecules from structure to Gaussian calculations, turns the
-outputs into a dataset, and compares models that predict the orbital gap. The
-question I’m exploring now is whether choosing which molecules to calculate next
-can reduce the amount of training data needed.
+outputs into a dataset, and compares models that predict the orbital gap. I also built a retrospective active-learning benchmark to investigate whether
+choosing which molecules to label next improves prediction accuracy at a fixed
+training-data budget.
 
 [Quick start](#quick-start) · [Workflows](docs/workflows.md) · [Active learning](docs/active_learning.md)
 
@@ -48,6 +48,25 @@ For real data, follow the [QM9 walkthrough](docs/workflows.md#separate-qm9-bench
 or the [Gaussian workflow](docs/workflows.md#generate-inputs). Gaussian calculations
 require Gaussian 16; the supplied submission scripts target Michigan’s Great Lakes
 cluster and need adjustment for other clusters.
+
+## QM9 active-learning benchmark
+
+I completed a retrospective experiment using **119,452 accepted QM9 molecules**,
+comparing **random, diversity, uncertainty, and combined uncertainty/diversity**
+acquisition across **five repeats**. Each run started with 200 labeled molecules
+and added ten batches of 100, reaching 1,200 labels. The experiment covered
+**220 acquisition checkpoints** in total.
+
+The workflow reveals existing QM9 labels after selection, then trains and evaluates
+models as the labeled set grows. It saves acquisition histories, predictions, and
+reports so the strategies can be compared at matching label budgets. Validation
+and final-test molecules are excluded from acquisition. Final report generation
+completed after addressing memory bottlenecks in evaluation and reporting.
+
+Full run artifacts are stored separately from this public repository. This benchmark
+evaluates label selection retrospectively; it does not measure savings from new
+Gaussian calculations. Strategy rankings and numerical improvements should be
+interpreted from the run reports rather than inferred from experiment size.
 
 ## Where the project stands
 
