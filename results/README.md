@@ -1,16 +1,17 @@
-# Earlier exploratory results
+# Results
 
 [Back to the project](../README.md)
 
-The plots in [`figures/`](figures/) record earlier model and descriptor comparisons.
-They include predicted-versus-calculated gaps, residuals, and feature importance.
-The `data_1` and `data_3` prefixes are historical dataset labels.
+## QM9 active-learning benchmark
 
-The source datasets, Gaussian logs, and complete run metadata are not included.
-These figures therefore cannot establish the accuracy of the current workflow or
-serve as a reproducible comparison with its active-learning experiments.
+The [QM9 benchmark](qm9_active_learning/README.md) reports the completed
+119,452-molecule retrospective experiment: four acquisition strategies, five
+repeats, and 220 checkpoints. It includes final-test learning curves, paired
+comparisons, and summary CSVs. The hybrid's small mean endpoint advantage over
+random was inconsistent across repeats.
 
-For a new baseline run, follow the [evaluation guide](../docs/workflows.md#evaluate).
-For strategy comparisons with saved splits and checkpoints, use the
-[active-learning guide](../docs/active_learning.md). Keep generated run artifacts
-local; retain their data hashes, settings, and evaluation splits alongside results.
+## Historical results
+
+Earlier baseline comparisons and plots are preserved in [historical/](historical/README.md).
+Their original datasets and Gaussian logs are unavailable here, so their scores
+remain exploratory and are separate from the QM9 benchmark.
