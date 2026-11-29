@@ -46,7 +46,7 @@
     "max_depth": 20,
     "min_samples_leaf": 2,
     "max_features": 1.0,
-    "ridge_alpha": 1.0
+    "ridge_alpha": null
   },
   "acquisition": {
     "strategies": [

@@ -14,3 +14,7 @@ dependencies = [
     "paramiko",
     "basis-set-exchange"
 ]
+
+[project.optional-dependencies]
+nn = ["torch>=2.2", "torch_geometric>=2.5"]
+xtb = ["tblite>=0.4"]

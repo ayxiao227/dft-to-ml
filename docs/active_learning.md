@@ -17,7 +17,7 @@ uv run python -m src.active_learning --help
 uv run python -m src.active_learning.smoke --output data/al_smoke
 ```
 
-The last command requires a new output directory. It creates **synthetic** graph
+An explicit output path must be new. Omitting `--output` creates a fresh temporary directory. It creates **synthetic** graph
 labels locally: 128 molecules, repeat seeds 42/43, initial 16, batch 8, two acquisition
 rounds, committee 3×8 trees, downstream RF 8 trees, one CPU, both random/group splits.
 It also compares paused/resumed execution and exercises prospective preparation,
@@ -93,7 +93,14 @@ fingerprints and Tanimoto distance. Cache keys include full canonical input, rep
 standardization/identity/schema and RDKit versions; arrays retain ordered IDs/names
 with numeric fingerprint-bit order. Feature arrays are disk-backed and scoring is
 chunked (4096 default). Large source curation still requires memory; chunk footprint
-is validated against half the configured memory allowance, not a total OS RAM cap.
+is validated against half the configured memory allowance. Training and prediction
+Gram buffers are checked against the budget and available host/cgroup memory.
+On Linux, `resources.enforce_os_limit: true` also applies a scoped soft
+`RLIMIT_DATA`. Checkpoints and reservations record the process peak RSS in KiB.
+
+Set `representation.version` to `input_2d_v3` to include the largest connected
+conjugated component, Gasteiger charges, EState indices, PEOE/SMR surface areas,
+ring topology and Bertz complexity. The default schema is `input_2d_v2`.
 
 Four origins (`initial`, `pool`, `validation`, `final`) are immutable; acquisition status
 evolves separately. Default fractions: final 20%, validation 20%, development 60%.
@@ -113,13 +120,31 @@ fail. The local file owner can still read files; this is a program-level boundar
 
 ## Models and acquisition
 
-Every strategy fits the same mean, StandardScaler+Ridge(alpha=1) and bounded RF,
-plus an acquisition/diagnostic RF committee. Preprocessing fits on training rows
-only. Default committee: 5 independently seeded outer molecule bootstraps, 100 trees
-each, depth 20, leaf minimum 2, max_features 1.0, base `bootstrap=False`, one CPU.
-The downstream RF uses the same structural settings. All refit from scratch by
-round. The committee mean and sample SD (`ddof=1`, eV) are not calibrated intervals.
-Diagnostic committee overhead on random/diversity is explicitly charged too.
+The default evaluators are the mean, standardized RidgeCV and a seeded RF.
+RidgeCV selects among 21 log-spaced penalties from 1 to 100,000 using committed
+training rows. A numeric `models.ridge_alpha` pins a single penalty. The downstream
+RF defaults to `downstream_bootstrap: true` and `downstream_max_features: 0.3`.
+The diagnostic committee uses five independently seeded outer molecule bootstraps
+with 100 trees per forest, depth 20, minimum leaf size 2 and all features per split.
+Each strategy refits its models every round and records diagnostic compute time.
+
+Add names to `models.extra_evaluators` to compare `hist_gradient_boosting`,
+`tanimoto_krr`, `tanimoto_gp`, `evidential_mpnn` or `schnet`. Each kernel gives
+equal weight to fingerprint Jaccard similarity (weighted Jaccard for counts) and
+an RBF on training-standardized descriptors. `kernel_alpha` sets the KRR penalty
+or the GP noise-to-signal variance ratio. The GP estimates its signal variance
+from the committed targets and returns the latent posterior SD in eV.
+`models.uncertainty_source` selects `committee` (RF sample SD), `tanimoto_krr`
+(bootstrapped KRR sample SD), `tanimoto_gp`, or `evidential_mpnn` (epistemic SD).
+Selecting a source also enables its evaluator.
+
+Neural models require `uv sync --extra nn`. Both use CPU mini-batches controlled
+by `models.nn_batch_size` and `models.nn_epochs`. SchNet uses a seeded ETKDGv3
+input conformer optimized with MMFF94 or UFF. For delta learning, install
+`uv sync --extra xtb` and set `task_mode` to `delta_xtb`. Initialization computes
+one closed-shell GFN2-xTB single point per unique input graph using tblite.
+The baseline artifact records its policy, values in eV and one-time CPU/wall cost.
+Models learn DFT minus xTB and evaluation reports the reconstructed DFT gaps.
 
 Each round starts with sorted eligible unrequested unique IDs. RNG streams derive
 from stable hashes of repeat seed, repeat, round, purpose and member; model seeds
@@ -131,7 +156,8 @@ cleanly; a partial last batch is valid.
 |---|---|
 | random | Uniform without replacement over eligible unique IDs |
 | diversity | Greedy largest minimum binary Tanimoto distance to current labeled set plus already selected batch; ties ascending source ID |
-| uncertainty | Decreasing committee sample SD; ties ascending ID |
+| uncertainty | Decreasing configured uncertainty, ties ascending ID |
+| density_uncertainty | Uncertainty times mean binary Tanimoto similarity to a deterministic eligible-pool sample raised to `acquisition.beta` (default 1). `density_sample_size` defaults to 128. |
 | uncertainty_diversity | Top L uncertain, L=min(N,max(b,min(20b,shortlist_cap))), then the same labeled-reference MaxMin |
 
 `shortlist_cap` defaults to 5000 and cannot be smaller than configured batch.
