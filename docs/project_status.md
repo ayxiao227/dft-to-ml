@@ -86,3 +86,18 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
 - No independent verdict yet. Next action is to review the full candidate,
   run all tests, reconcile the two real runs and inspect the synthetic smoke
   log. Do not commit implementation until the Reviewer approves.
+
+## 05 · Reviewer findings during M01 verification
+
+- M01 candidate remains uncommitted on `milestone/01-qm9-reproduction`
+  after handoff `3e5d478`. The Reviewer reproduced two fixture failures.
+  A label carrying a reserved ID could be inserted under an initial ID.
+  Printed gaps exactly 0.0001 Hartree apart could be incorrectly classified
+  as conflicting after conversion. No conflicting duplicates appeared in
+  the original source cross-check. The smoke output also needs clearer wording.
+- `uv run --locked python -m src.active_learning.smoke --output data/al_demo`
+  passed both synthetic splits, 24 checkpoints each, resume parity, and
+  synthetic recovery with eight labels from nine attempts. No Gaussian ran.
+- Next action is to collect the independent tests and review verdict, then
+  return the implementation findings to Sol for correction. Real-data
+  evaluation and the independent suite are still in progress.
