@@ -101,3 +101,15 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
 - Next action is to collect the independent tests and review verdict, then
   return the implementation findings to Sol for correction. Real-data
   evaluation and the independent suite are still in progress.
+
+## 06 · Reviewer to Implementer for M01 corrections
+
+- **CHANGES REQUIRED** on the same branch at `9c1c4f0`. The independent
+  suite started before the new adversarial cases. The targeted QM9 tests
+  reproduced the defects in entry 05 and a second inclusive cutoff at
+  0.0002 Hartree in `parse_xyz`. Neither cutoff excluded records in the
+  pinned baseline. The reviewer added boundary and mislabeled-input tests
+  to `tests/test_al_qm9_demo.py`.
+- Next action is to reject invalid IDs, protocols, provenance and units before
+  building assets, handle both floating-point boundaries, clarify synthetic
+  output and rerun the targeted tests. Send the patch back for full review.
