@@ -40,3 +40,25 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
   reporting and independent review are outstanding.
 - Next action is for the Implementer to make only the M01 changes and tests
   in this working tree. Keep code uncommitted until independent approval.
+
+## 03 · M01 implementation resumed after interruption
+
+- Resumed from specification commit `886126e` on `milestone/01-qm9-reproduction`.
+  Architect finished. The Sol Implementer resumed the partial, uncommitted
+  implementation. No independent review yet.
+- The separate baseline check used `datasets.load_source`, then
+  `GroupShuffleSplit` and the specified ID ordering. It found 119,452 accepted
+  records and 14,433 excluded. The union covers 6,470 of 13,404 groups.
+  Of 59,980 remaining records the sorted sample IDs have canonical JSON
+  SHA-256 `41bf010638d749b8328eead93e3b035e9918130c7f2dcd61166c4c1533860fb6`.
+  Equal totals alone cannot establish identical historical membership.
+- Created a legacy synthetic experiment with `test_al_state.fixture`, `run`,
+  `finalize` and `report` on detached main. It produced 56 report files.
+  Keep this fixture for comparison with the streaming reader.
+- Started the specification's real command in a clean checkout of the
+  candidate files, and a second local-input run with
+  `demo("../resumed", "../raw", failpoint="after_reservation")`.
+  Logs are in the workspace parent as clean-real.log and interrupted.log.
+- Next action is to check both logs and finish the reporting code, tests and
+  README. Resume any initialized experiments through the CLI. Compare the
+  ordered IDs and all validation metrics before independent approval.
