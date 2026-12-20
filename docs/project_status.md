@@ -128,3 +128,24 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
 - Next action is to run the full suite on the corrections, verify the real
   results against the source and the interrupted run, then obtain the
   Reviewer's new verdict. No implementation commit yet.
+
+## 08 · M01 independent retest and real cohort checkpoint
+
+- On `milestone/01-qm9-reproduction` after `73e5f8f`, the Reviewer ran
+  `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run --locked python -m unittest discover -s tests -v`.
+  All 53 tests passed in 458.997 seconds including the new regression cases.
+  Independent checks found complete parity with main in 432 selection
+  cases and identical first batches when all hidden targets were shifted
+  by 100 eV on synthetic data. Streaming 50,000 legacy JSON rows took
+  336,841 bytes of peak Python allocations in the parser alone.
+- The local-input run produced all 2,000 expected IDs, 100 initial labels,
+  1,125 pool, 335 validation and 440 unused local final rows. Exclusions
+  matched the independent count by reason. No threshold-related exclusions.
+- The real commands started before the guard fixes. Keep their work and
+  confirm the label associations directly against the archive. The clean
+  export began with the older report writer. Verify the updated reader
+  against those saved checkpoints as well. No approval yet.
+- Next action is to resume the intentional reservation interruption and run
+  `check_targets.py` and `check_runs.py` from the workspace parent with
+  the locked interpreter. These are local audit scripts, outside the project.
+  Pass the outputs to the Reviewer for a final decision.
