@@ -62,3 +62,27 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
 - Next action is to check both logs and finish the reporting code, tests and
   README. Resume any initialized experiments through the CLI. Compare the
   ordered IDs and all validation metrics before independent approval.
+
+## 04 · Implementer to project manager to Reviewer
+
+- M01 on `milestone/01-qm9-reproduction` at `75e5fc3`. The candidate is
+  uncommitted pending independent review. See `git diff main` plus the new
+  demo config, demo module, saved prediction reader and QM9 test module.
+- Implemented the two lookup ports, official cohort and reservation manifests,
+  validation-only example and pre-query trace, resumable final prediction
+  shards, streaming report reader, compatibility tests and README routes.
+- Initial tests found a stale single-file assertion and a test spy counting a
+  deliberately rejected query. Updated checks retain explicit legacy coverage.
+  `uv run --locked python -m unittest discover -s tests -p 'test_al_qm9_demo.py' -v`
+  passed 3 tests. The same command for `test_al_reporting.py` passed 4.
+  `git diff --check` passed. Full suite verification remains with the Reviewer.
+- Offline install in the fresh checkout lacked one cached package.
+  `uv sync --locked --native-tls` succeeded. The real CLI fetched and
+  verified both pinned inputs. The replot command succeeded with unchanged
+  CSVs. Matplotlib 3.11.2 and the archived 3.10.8 render different pixels.
+  The old-format experiment gave identical 672 predictions and 96 metrics
+  through both readers with fitting, prediction and oracle access disabled
+  during v2 reporting. Subgroup means agreed to floating-point precision.
+- No independent verdict yet. Next action is to review the full candidate,
+  run all tests, reconcile the two real runs and inspect the synthetic smoke
+  log. Do not commit implementation until the Reviewer approves.
