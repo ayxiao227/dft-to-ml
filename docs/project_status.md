@@ -1,8 +1,8 @@
 # DFT-to-ML project status
 
-**Active milestone** M01 · Reproduce a small real QM9 run  
-**Branch** `milestone/01-qm9-reproduction`  
-**Base** `main` at `1b4ea68c2ef144e356738f51ecebce005e9d6c1a`  
+**Active milestone** M01 · Reproduce a small real QM9 run
+**Branch** `milestone/01-qm9-reproduction`
+**Base** `main` at `1b4ea68c2ef144e356738f51ecebce005e9d6c1a`
 **Reference only** `feat/error-improvements` at `acee53d34ac53edb89e125d247169a51d8fadfa1`
 
 Use the last entry for the next action. Each entry is recorded in the commit
@@ -26,3 +26,17 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
   started on unmodified source. Review has not started.
 - Next action is to inspect the Architect's M01 specification and record
   approval or requested revisions before handing off any implementation.
+
+## 02 · Architect to project manager to Implementer
+
+- M01 remains on the branch above. Prior status commit `fafef5b`.
+  Approved [the specification](specs/M01.md) after comparing all seven
+  first-milestone items with the repository and inspecting the first XYZ gap.
+  The Architect changed documentation only.
+- Baseline command from entry 01 passed all 46 tests in 90.848 s.
+  The 3,054 unique publisher exclusions and both checksums were independently
+  checked. A full source-only membership cross-check is running.
+- No reviewer findings yet. The real experiment, recovery checks, legacy
+  reporting and independent review are outstanding.
+- Next action is for the Implementer to make only the M01 changes and tests
+  in this working tree. Keep code uncommitted until independent approval.
