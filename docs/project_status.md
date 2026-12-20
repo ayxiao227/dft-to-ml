@@ -113,3 +113,18 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
 - Next action is to reject invalid IDs, protocols, provenance and units before
   building assets, handle both floating-point boundaries, clarify synthetic
   output and rerun the targeted tests. Send the patch back for full review.
+
+## 07 · Implementer to Reviewer for M01 retest
+
+- M01 on `milestone/01-qm9-reproduction` at `21e0b94`. Both pre-correction
+  suite invocations passed 52 tests. The separate adversarial invocation
+  failed under the original implementation as described in entry 06.
+- Updated the curated label and record checks, clarified the synthetic
+  message and applied absolute roundoff guards of 1e-12 in the respective
+  units at the two inclusive limits. Preserved the independent test cases.
+- `uv run --locked --offline python -m unittest discover -s tests -p 'test_al_qm9_demo.py' -v`
+  passed 4 tests. Patterns `test_qm9.py` and `test_al_chemistry.py` passed
+  2 and 4 tests respectively. `git diff --check` passed.
+- Next action is to run the full suite on the corrections, verify the real
+  results against the source and the interrupted run, then obtain the
+  Reviewer's new verdict. No implementation commit yet.
