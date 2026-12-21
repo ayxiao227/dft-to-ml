@@ -280,3 +280,24 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
   regression test. The pilot must pass those checks before proceeding.
 - Next action is to verify the frozen decision, then resume after the
   Implementer adds the guards. Preserve the output directory in entry 14.
+
+## 16 · M02 frozen batches and preliminary Reviewer findings
+
+- On `milestone/02-diversity-pilot` after `9b22ed6`, the real interruption
+  in entry 14 succeeded after 133.45 seconds, with no evaluation directory.
+  `dft-to-ml/.venv/bin/python m02_check_decisions.py` in the workspace parent
+  compared the sealed decision with the independent population and RDKit
+  reference. All 6,000 roles, 4,937 ranks, 400 ordered picks and 100 MaxMin
+  distances matched. There are 384 unique new requests across arms. The
+  ordered shortlist digest is `b69a956dd00ea8752874de7b11deb2c77ea01fdc449d64bcdf3e37c5fe3e5cfd`.
+- The Implementer added the membership checks in entry 15. Started
+  `uv run --offline --locked python -m src.active_learning.diversity_pilot --demo-dir ../resumed --raw-dir ../raw --output ../m02`
+  with the same one-thread settings and the verified decision. Check
+  `../m02-real.log` for completion before resuming again.
+- Four initial Reviewer tests passed. A fifth exposed a plotting loop
+  overwriting the requested evaluator with committee. The reporting tests
+  also found RF and committee shared a report path. Sent both symptoms
+  to the Implementer, who renamed the loop variable. Retest with
+  `uv run --offline --locked python -m unittest discover -s tests -p 'test_m02_review.py' -v`
+  passed 5/5 in 5.469 s. No final verdict. Next action is to complete the
+  targeted checks, verify real evidence and hand off for full review.
