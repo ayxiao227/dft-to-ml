@@ -8,6 +8,7 @@ from .state import Store
 from .runner import run,select
 from .gaussian import prepare,ingest,retry
 from .costs import coverage
+from .finalization import FINAL_EVALUATORS
 
 
 def status(s):
@@ -36,6 +37,9 @@ def main():
         if command=='prepare':p.add_argument('--mark-pending',action='store_true',help='Record that prepared calculations were manually dispatched')
         if command=='ingest':p.add_argument('--outcomes',required=True,help='JSON list: source_record_id, attempt, log_path or explicit outcome/reason, optional resource_usage')
         if command=='retry':p.add_argument('--id',required=True);p.add_argument('--reason',required=True)
+        if command=='report':
+            p.add_argument('--evaluator', choices=FINAL_EVALUATORS, default='rf',
+                           help='Saved predictor for error diagnostics and paired plots (default rf)')
     args=parser.parse_args()
     try:
         if args.command=='init':
@@ -54,7 +58,7 @@ def main():
                 result=finalize(s)
             elif args.command=='report':
                 from .reporting import report
-                result=report(s)
+                result=report(s,evaluator=args.evaluator)
             print(json.dumps(result,indent=2,allow_nan=False))
     except (ValueError,RuntimeError,FileNotFoundError) as exc:
         parser.exit(2,f'error: {exc}\n')

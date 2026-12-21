@@ -1,9 +1,14 @@
+from contextlib import redirect_stderr, redirect_stdout
+import csv
+from io import StringIO
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 import numpy as np
+from src.active_learning import models
+from src.active_learning.__main__ import main
 from src.active_learning.config import canonical
 from src.active_learning.evaluation import metrics
 from src.active_learning.experiment import initialize
@@ -118,3 +123,57 @@ class Reporting(unittest.TestCase):
                 path.write_text(malformed)
                 with self.assertRaises(ValueError):
                     list(json_rows(path, chunk_size=2))
+
+    def test_report_evaluator_and_sampled_shortlist_with_ordinary_runner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = fixture(root)
+            config['acquisition']['strategies'] = ['random', 'uncertainty_random']
+            path = initialize(config, root/'experiment')
+            predict = models.predict
+
+            def distinct_evaluators(*args, **kwargs):
+                prediction = predict(*args, **kwargs)
+                prediction['rf'] = [estimate + 20. for estimate in prediction['rf']]
+                return prediction
+
+            with Store(path) as s, patch.object(models, 'predict', distinct_evaluators):
+                run(s)
+                acquired = s.rows("SELECT detail FROM selections WHERE strategy='uncertainty_random'")
+                self.assertEqual(len(acquired), 4)
+                self.assertTrue(all(json.loads(row['detail'])['uncertainty_rank'] > 0 for row in acquired))
+                rounds = s.rows("SELECT metadata FROM rounds WHERE strategy='uncertainty_random' AND round>0")
+                for row in rounds:
+                    metadata = json.loads(row['metadata'])
+                    self.assertGreater(metadata['shortlist_size'], 0)
+                    self.assertIn('shortlist_random_seed', metadata)
+
+            with patch('src.active_learning.reporting._savefig', side_effect=close_figure), patch.object(
+                    models, 'predict', side_effect=AssertionError('Report cannot call predict')), patch(
+                        'src.active_learning.oracle.EvaluationOracle.read', side_effect=AssertionError('Report cannot read the oracle')):
+                with Store(path) as s:
+                    rf = report(s)
+                    with self.assertRaisesRegex(ValueError, 'Unknown diagnostic evaluator'):
+                        report(s,evaluator='unsupported')
+                response = StringIO()
+                with patch('sys.argv', ['active_learning', 'report', str(path), '--evaluator', 'committee']), redirect_stdout(response):
+                    main()
+                committee = json.loads(response.getvalue())
+                with patch('sys.argv', ['active_learning', 'report', str(path), '--evaluator', 'unsupported']), redirect_stderr(StringIO()):
+                    with self.assertRaises(SystemExit) as rejected:
+                        main()
+                self.assertEqual(rejected.exception.code, 2)
+
+            self.assertNotEqual(rf['report'], committee['report'])
+            for result in (rf, committee):
+                evaluator = result['evaluator']
+                self.assertIn(f'Diagnostic evaluator `{evaluator}`', Path(result['report']).read_text())
+                directory = Path(result['report']).parent
+                with (directory/'worst_predictions.csv').open() as stream:
+                    worst = list(csv.DictReader(stream))
+                self.assertEqual({row['evaluator'] for row in worst}, {evaluator})
+                with (directory/'subgroups.csv').open() as stream:
+                    all_chemistry = [row for row in csv.DictReader(stream) if row['subgroup']=='all']
+                self.assertEqual({row['evaluator'] for row in all_chemistry}, {evaluator})
+                errors = [float(row['MAE_eV']) for row in all_chemistry]
+                self.assertTrue(all(value > 10. for value in errors) if evaluator=='rf' else all(value < 10. for value in errors))

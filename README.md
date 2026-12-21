@@ -76,6 +76,30 @@ Run the offline regression tests after dependency setup.
 uv run --locked --offline python -m unittest discover -s tests -v
 ```
 
+## QM9 diversity pilot
+
+After the M01 command completes, use a checkout containing M02 to compare
+MaxMin with a uniform draw from the same high-disagreement shortlist.
+
+```bash
+uv run --locked python -m src.active_learning.diversity_pilot \
+  --demo-dir data/qm9_demo --raw-dir data/qm9_demo/raw --output data/m02
+```
+
+Use the original raw directory you passed to M01 if you supplied one. Plan for
+one CPU thread and several GiB of memory and disk including the environment.
+The pilot verifies the M01 manifests and original source hashes, then samples
+6,000 input graphs outside the reserved groups, the M01 sample, and the M01
+local holdout groups. Four arms share 200 starting labels and acquire one
+batch of 100 each. All four decisions are saved before any pool labels are
+revealed. Repeat the same command with the same output path to resume.
+
+The printed `report.md` path links the frozen decisions and score ranks,
+paired validation MAE, similarity and chemical composition tables, and two
+annotated MaxMin predictions. The report compares selection rules on one
+validation split. Full-pool random remains the default. See
+[the M02 specification](docs/specs/M02.md) for the four arms and their contrasts.
+
 ## QM9 active-learning benchmark
 
 I compared four acquisition strategies on **119,452 curated QM9 molecules** across

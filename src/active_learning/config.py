@@ -6,7 +6,8 @@ import math
 from pathlib import Path
 import re
 
-STRATEGIES = ('random', 'diversity', 'uncertainty', 'uncertainty_diversity')
+DEFAULT_STRATEGIES = ('random', 'diversity', 'uncertainty', 'uncertainty_diversity')
+STRATEGIES = (*DEFAULT_STRATEGIES, 'uncertainty_random')
 DEFAULTS = {
     'schema_version': 1, 'mode': 'retrospective', 'dataset': 'qm9',
     'task': 'dft_homo_lumo_gap', 'units': 'eV',
@@ -23,7 +24,7 @@ DEFAULTS = {
     'models': {'members': 5, 'trees': 100, 'downstream_trees': 100,
                'max_depth': 20, 'min_samples_leaf': 2, 'max_features': 1.0,
                'ridge_alpha': 1.0},
-    'acquisition': {'strategies': list(STRATEGIES), 'shortlist_cap': 5000,
+    'acquisition': {'strategies': list(DEFAULT_STRATEGIES), 'shortlist_cap': 5000,
                     'candidate_cap': None, 'chunk_size': 4096},
     'resources': {'threads': 1, 'memory_mb': 2048},
     'retry': {'max_retries': 0}, 'target_mae_ev': None,
