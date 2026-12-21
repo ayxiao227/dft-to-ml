@@ -267,3 +267,16 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
   against independent RDKit calculations before any new labels, then resume
   from that same directory with the documented CLI after diagnostics land.
   Implementer continues reporting, tests and documentation in parallel.
+
+## 15 · M02 Architect to Implementer on the decision boundary
+
+- At `2bd4767` on `milestone/02-diversity-pilot`, the Architect confirmed
+  the design in `41d174f` remains suitable. Weight the 23 conjugated-carbonyl
+  observations by 23/863 and treat their tail error descriptively. No
+  additional test was run for this consultation. No Reviewer verdict yet.
+- Architect asked for an independent check before reveal of batch lengths,
+  uniqueness and pool membership, B's ranked prefix and C/D's actual
+  shortlist membership. Sent this to the Implementer for a guard and
+  regression test. The pilot must pass those checks before proceeding.
+- Next action is to verify the frozen decision, then resume after the
+  Implementer adds the guards. Preserve the output directory in entry 14.
