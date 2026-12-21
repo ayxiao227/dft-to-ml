@@ -249,3 +249,21 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
   The reference computed similarity using RDKit BulkTanimotoSimilarity.
 - Next action is to finish the candidate and targeted tests, then run the
   real pilot and arrange independent review. No M02 implementation committed.
+
+## 14 · M02 resume and staged handoff
+
+- On `milestone/02-diversity-pilot` at `fbc5f83`, the Sol Implementer hit
+  a usage limit after saving the acquisition and configuration changes and
+  the pilot driver. Resumed those files under the same approved specification
+  `41d174f`. No approved code or M01 artifacts changed. The Architect is
+  checking interpretation of the new split counts. The Reviewer is preparing
+  independent adversarial tests. No M02 verdict or full suite yet.
+- Confirmed the input and selector checks in entry 13 remain available.
+  The Implementer handed off the real decision phase. PM started
+  `uv run --offline --locked python` with
+  `run_pilot(Path('../resumed'), Path('../raw'), Path('../m02'), failpoint='after_pilot_decision')`
+  and BLAS/OpenMP thread counts of one. See `../m02-decision.log`.
+- Next action is to check the interruption, validate the committed choices
+  against independent RDKit calculations before any new labels, then resume
+  from that same directory with the documented CLI after diagnostics land.
+  Implementer continues reporting, tests and documentation in parallel.
