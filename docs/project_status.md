@@ -439,3 +439,26 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
   Implementer. No formal verdict yet.
 - Next action is to check the regressions and run the initial 20-ID trial
   only, auditing saved geometry and orbitals before scaling.
+
+## 25 · M03 corrected engine and timing handoff
+
+- After `9832091` on `milestone/03-predictor-comparison`, the initial
+  independent parser suite had six failing subcases and one error. The
+  Implementer corrected the parser. Both PM and Reviewer confirmed 4/4
+  passed with `uv run --offline --locked python -m unittest discover -s tests -p 'test_m03_review.py' -v`.
+  Reviewer rechecked the actual water output. No unresolved trial finding.
+- PM ran the direct reference models first, then
+  `uv run --locked --offline python -m src.active_learning.predictor_comparison --demo-dir ../resumed --pilot-dir ../m02 --raw-dir ../raw --xtb ../xtb-dist/bin/xtb --output ../m03 --trial-only`
+  with OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and MKL_NUM_THREADS set to 1.
+  Zero cache hits. Of 20 attempts, 19 converged and qm9_38194 failed to
+  embed. No redraw. Mean attempted stage cost 0.14865 s, projected 306.66 s
+  over 2,063. From parent, `dft-to-ml/.venv/bin/python m03_validate_cache.py m03-cache trial`
+  checked hashes, atoms, geometry seeds, three geometry reproductions,
+  electron counts and all successful frontier gaps. Manually verified
+  qm9_119341 at 7.11155922 eV. Scaling approved independently of accuracy.
+- Started `PYTHONPATH=dft-to-ml dft-to-ml/.venv/bin/python -u m03_scale.py`
+  with the same threads in the parent to call the candidate's verified
+  membership, trial and measurement functions on the remaining 2,043 IDs.
+  Next action is to inspect m03-scale.log and audit the cache, then run the
+  complete CLI above without --trial-only after the implementation handoff.
+  Preserve evidence and cached failures. No formal approval yet.
