@@ -462,3 +462,19 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
   Next action is to inspect m03-scale.log and audit the cache, then run the
   complete CLI above without --trial-only after the implementation handoff.
   Preserve evidence and cached failures. No formal approval yet.
+
+## 26 · M03 adversarial training-input handoff
+
+- Branch `milestone/03-predictor-comparison` after `12d1ce8`. PM observed
+  that keyed point records lacked an independent embedded identity check.
+  The Reviewer reproduced a synthetic validation record substituted under
+  a training ID changing the offset from 2.5 to 1.5 eV. A contract error
+  was also treated as an ordinary missing value. Sent both cases to the
+  Implementer to enforce ID, SMILES and failure checks before any fit.
+  No corresponding data error has been observed in real inputs.
+- The real scaling command in entry 25 continues. First 900 post-trial
+  attempts had 890 successes and 10 embedding failures. No redrawing.
+  Next action is to retest the guards and verify the full cache with
+  `dft-to-ml/.venv/bin/python m03_validate_cache.py m03-cache full`
+  followed by `dft-to-ml/.venv/bin/python m03_ref_matched.py` from the
+  parent directory. These independent audit checks are queued. No verdict.
