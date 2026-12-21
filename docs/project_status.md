@@ -319,3 +319,17 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
 - Next action is to independently check the real pilot metrics and diagnostics
   and give the evidence to the Reviewer for a final decision. Do not commit
   the implementation until approval.
+
+## 18 · M02 Implementer completion
+
+- On `milestone/02-diversity-pilot` at `d3b636c`, Implementer confirmed
+  `git diff --check` and all 24 targeted tests passed with the fix.
+  `uv run --offline --locked python -m unittest discover -s tests -p 'test_al_reporting.py' -v`
+  passed 5/5 including the evaluator path assertion. This resolves both
+  preliminary symptoms from entry 16. Other patterns were
+  `test_al_diversity_pilot.py`, `test_m02_review.py`,
+  `test_al_models_acquisition.py` and `test_al_qm9_demo.py`.
+- The candidate remains uncommitted. Real evaluation and the independent
+  full suite from entries 16–17 are underway. Next action is to compare
+  the outputs against `m02_audit_results.py` in the parent workspace with
+  the locked interpreter, then check the Reviewer's formal verdict.
