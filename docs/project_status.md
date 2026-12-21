@@ -177,3 +177,24 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
   timing and resolved configuration metadata. Both sets of hashes verified.
 - Next action is for the Reviewer to assess this evidence and issue a
   verdict. Commit the candidate only on approval. No M02 work authorized.
+
+## 10 · M01 final review and approval
+
+- **APPROVED** by the independent Reviewer on `milestone/01-qm9-reproduction`
+  after evidence checkpoint `7a7a7d5`. The approved specification is in
+  `886126e`. The reviewed implementation and tests are in
+  `c19d4d9b7458fa045fadd75f8f5633c3991d71d5`.
+- The Reviewer independently checked coverage of all 133,885 records, the
+  unreserved sample order, manifest digests, selection order, rank-one trace,
+  committed target, locked environments and all 8,040 validation rows.
+  No unresolved findings. The corrected full suite in entry 08 passed 53/53.
+  The commands and measurements for both real runs are in entry 09.
+  `git diff --cached --check` passed for the approved implementation.
+- The two resolved source paths and measured fit times differ between
+  runs. The scientific outputs agree. The full download-to-training run
+  preceded the guard fixes and v2 replay. A fresh run from the final commit
+  on a different machine and full-scale reporting remain unverified.
+  This single grouped split cannot show a strategy advantage or DFT savings.
+  No final evaluation, new Gaussian jobs or changes to historical results.
+- M01 is complete. Next action is to wait for Austin's explicit direction.
+  No push, merge, pull request, publication or next milestone has been started.
