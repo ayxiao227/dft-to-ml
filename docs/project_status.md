@@ -356,3 +356,22 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
 - Reviewer confirmed the full suite in entry 17 passed 65/65 in 268.928 s.
   No new blocking findings. Next action is to receive the final verdict
   after review of the real evidence and commit only if approved.
+
+## 20 · M02 independent approval and stopping point
+
+- **APPROVED** by the Astra Reviewer after evidence checkpoint `62d0ed4`
+  on `milestone/02-diversity-pilot`. Parent M01 remains at `66ef7dd`.
+  Specification `41d174f`. Approved implementation and tests in
+  `4eafc5fe2f88cec083f3fc2fc75a6d4bfec6970d`.
+- The Reviewer verified links, all 100 worst-error rankings, fixed model
+  seeds, input and holdout membership, and recomputed all four differences
+  from CSV. Weighted sums agreed to within 1e-12 eV. The reporting loop
+  regression is resolved. No outstanding findings. Full suite 65/65
+  passed as recorded in entry 19. `git diff --cached --check` passed.
+- Random from the full pool remains the baseline. All observations are
+  from one split and one batch with a 2,000-of-4,937 shortlist. Only 23
+  validation rows had conjugated carbonyls. Independent replication on
+  another machine, broader study conclusions and DFT savings are unverified.
+  No new Gaussian jobs, final scoring, remote push, PR or merge.
+- M02 is complete. Next action is to wait for Austin's explicit direction.
+  Do not begin M03 or publish results without authorization.
