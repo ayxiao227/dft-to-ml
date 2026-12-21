@@ -1,14 +1,15 @@
 # DFT-to-ML project status
 
-**Active milestone** M01 · Reproduce a small real QM9 run
-**Branch** `milestone/01-qm9-reproduction`
+**Active milestone** M02 · Isolate the effect of diversity
+**Branch** `milestone/02-diversity-pilot`
+**M01 parent** `milestone/01-qm9-reproduction` at `66ef7ddfceba9425cf1ef88aadc5ff0c59adf0fa`
 **Base** `main` at `1b4ea68c2ef144e356738f51ecebce005e9d6c1a`
 **Reference only** `feat/error-improvements` at `acee53d34ac53edb89e125d247169a51d8fadfa1`
 
 Use the last entry for the next action. Each entry is recorded in the commit
 that adds it. Run `git log --oneline -- docs/project_status.md` for checkpoint
 IDs and `git status --short` for pending work. Only the project manager commits.
-Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
+Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
 
 ## 01 · Project manager to Architect
 
@@ -198,3 +199,16 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
   No final evaluation, new Gaussian jobs or changes to historical results.
 - M01 is complete. Next action is to wait for Austin's explicit direction.
   No push, merge, pull request, publication or next milestone has been started.
+
+## 11 · M02 project manager to Architect
+
+- Austin authorized M02 following the separate M01 push. On
+  `milestone/02-diversity-pilot`, based on approved M01 at `66ef7dd`,
+  `git ls-remote origin 'refs/heads/*'` verified that GitHub has the same
+  M01 tip and main remains at `1b4ea68`. Clean working tree at handoff.
+- Read roadmap section 2. Compare A through D on one common development
+  split with a shared 200-label start and 100 new labels per strategy.
+  The M01 suite passed 53 tests. No M02 tests or review yet.
+- Next action is for the Architect to specify the pilot, controls, diagnostics,
+  test plan and acceptance criteria in docs/specs/M02.md. Review before
+  implementation. Keep M01 fixed, with no push or final scoring.
