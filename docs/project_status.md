@@ -478,3 +478,19 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
   `dft-to-ml/.venv/bin/python m03_validate_cache.py m03-cache full`
   followed by `dft-to-ml/.venv/bin/python m03_ref_matched.py` from the
   parent directory. These independent audit checks are queued. No verdict.
+
+## 27 · M03 training boundary retest and CLI handoff
+
+- After `979acba` on `milestone/03-predictor-comparison`, the Implementer
+  added strict ID, canonical input SMILES and outcome guards. The independent
+  mixed-failure test first errored on a noncanonical fixture spelling.
+  The Reviewer fixed that fixture using canonical SMILES and confirmed
+  6/6 tests passed via the discovery command from entry 25, including
+  invalid label sources, mixed failures, no-pair and matched refit cases.
+- The Implementer handed off the normal comparison CLI. The trial driver,
+  feature and xTB sources still match the hashes saved at trial. Timing
+  and accuracy checks will use the independently cached points. The full
+  test suite and formal decision remain outstanding.
+- Next action is to check the final cache audit and execute the entry 25
+  command without --trial-only. Verify metrics with the independent
+  `m03_audit_results.py` and inspect saved reports and plots.
