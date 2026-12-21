@@ -1,7 +1,8 @@
 # DFT-to-ML project status
 
-**Active milestone** M02 · Isolate the effect of diversity
-**Branch** `milestone/02-diversity-pilot`
+**Active milestone** M03 · Compare predictors on fixed random labels
+**Branch** `milestone/03-predictor-comparison`
+**M02 parent** `milestone/02-diversity-pilot` at `03c2f073b479143166859cabd157af2eeca18455`
 **M01 parent** `milestone/01-qm9-reproduction` at `66ef7ddfceba9425cf1ef88aadc5ff0c59adf0fa`
 **Base** `main` at `1b4ea68c2ef144e356738f51ecebce005e9d6c1a`
 **Reference only** `feat/error-improvements` at `acee53d34ac53edb89e125d247169a51d8fadfa1`
@@ -9,7 +10,7 @@
 Use the last entry for the next action. Each entry is recorded in the commit
 that adds it. Run `git log --oneline -- docs/project_status.md` for checkpoint
 IDs and `git status --short` for pending work. Only the project manager commits.
-Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
+Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
 
 ## 01 · Project manager to Architect
 
@@ -375,3 +376,14 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
   No new Gaussian jobs, final scoring, remote push, PR or merge.
 - M02 is complete. Next action is to wait for Austin's explicit direction.
   Do not begin M03 or publish results without authorization.
+
+## 21 · M03 project manager to Architect
+
+- Austin authorized M03 after the verified M02 push. Started
+  `milestone/03-predictor-comparison` from clean `03c2f07`. M02 passed
+  65 tests. Using section 3 of the revised ROADMAP-M03.md, with a fixed
+  random training order, descriptor checks and GFN2-xTB correction.
+- `git status -sb` and `git log -3 --oneline` verified the starting point.
+  The locked Python environment lacks xTB and PyTorch. No M03 tests or
+  review yet. Next action is to establish an available xTB backend and
+  approve the Architect's M03 specification before implementation.
