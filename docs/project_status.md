@@ -387,3 +387,21 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
   The locked Python environment lacks xTB and PyTorch. No M03 tests or
   review yet. Next action is to establish an available xTB backend and
   approve the Architect's M03 specification before implementation.
+
+## 22 · M03 Architect to PM to Implementer
+
+- On `milestone/03-predictor-comparison` after `c7f43ef`, the Architect
+  completed [M03](specs/M03.md) before a usage interruption and confirmed
+  its completeness on resume. PM approved the six-method specification
+  against the revised roadmap. Prioritize the full and matched comparisons.
+  Leave the optional PyTorch model out of this run to keep dependencies fixed.
+- From the workspace parent, `dft-to-ml/.venv/bin/python m03_ids.py`
+  checked M02 membership against the independent input-only audit and
+  matched all five ordered digests. `sha256sum` verified the Linux xTB
+  6.7.1 archive against the publisher checksum and the executable against
+  the specification. A water smoke test with `xtb water.xyz --sp --gfn 2 --chrg 0 --uhf 0 --json`
+  converged and reported 14.64541042 eV, matching the printed summary.
+  This was a software check, not the timing trial.
+- No M03 verdict or training results yet. Next action is for the Implementer
+  to write code and tests, with PM running the trial and verifying it before
+  scaling. Use ../resumed, ../m02, ../raw and ../xtb-dist/bin/xtb as inputs.
