@@ -333,3 +333,26 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
   full suite from entries 16–17 are underway. Next action is to compare
   the outputs against `m02_audit_results.py` in the parent workspace with
   the locked interpreter, then check the Reviewer's formal verdict.
+
+## 19 · M02 real evidence to Reviewer
+
+- At `2b6c0d1` on `milestone/02-diversity-pilot`, the resumed command
+  from entry 16 finished in 329.55 seconds with 622,833,664 bytes peak
+  RSS and 10,865,650 output bytes excluding raw data, environment and
+  resources.json. The decision phase took another 133.45 seconds. These
+  are interrupted and resumed timings, not a benchmark of a clean run.
+- From the parent workspace `dft-to-ml/.venv/bin/python m02_targets.py`
+  independently extracted exactly 1,447 permitted QM9 gaps from XYZ headers.
+  The same interpreter ran `m02_audit_results.py`. It verified all five
+  training ID and label sets, 4,315 validation predictions, mean and tail
+  errors, linked observations, four paired contrasts, chemical classes,
+  weighted contributions, disagreement quintiles, nearest neighbors and
+  annotated examples. The saved decision digest still matched the file
+  verified before reveal. No final scores or final label access.
+- At 300 labels the paired differences D − C, C − B and D − A were
+  +0.015779, +0.022672 and +0.040151 eV respectively. D reduced both
+  within-batch and prior similarity compared with C. One draw cannot
+  establish general superiority or explain the cause of the error change.
+- Reviewer confirmed the full suite in entry 17 passed 65/65 in 268.928 s.
+  No new blocking findings. Next action is to receive the final verdict
+  after review of the real evidence and commit only if approved.
