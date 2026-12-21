@@ -301,3 +301,21 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
   `uv run --offline --locked python -m unittest discover -s tests -p 'test_m02_review.py' -v`
   passed 5/5 in 5.469 s. No final verdict. Next action is to complete the
   targeted checks, verify real evidence and hand off for full review.
+
+## 17 · M02 candidate to independent Reviewer
+
+- Branch `milestone/02-diversity-pilot` after `a65d549`. Sol completed the
+  selector, decision and evaluation phases, reporting and diagnostics,
+  CLI controls, tests and usage notes. New files are untracked until
+  approval. The Reviewer added `tests/test_m02_review.py`.
+- The Implementer reported 6 pilot, 4 acquisition/model, 4 M01 integration
+  and 5 independent regression passes. The evaluator-specific test in
+  `test_al_reporting.py` passed on corrected source. Full reporting retest
+  pending. `git diff --check` passed. No remaining confirmed issue.
+- Reviewer started `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run --offline --locked python -m unittest discover -s tests -v`
+  with output in `../m02-review-full.log`. PM started `m02_targets.py`
+  with the locked Python interpreter to verify raw gaps for the 200
+  starting IDs, 384 committed queries and 863 validation IDs only.
+- Next action is to independently check the real pilot metrics and diagnostics
+  and give the evidence to the Reviewer for a final decision. Do not commit
+  the implementation until approval.
