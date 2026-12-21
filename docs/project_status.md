@@ -212,3 +212,19 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
 - Next action is for the Architect to specify the pilot, controls, diagnostics,
   test plan and acceptance criteria in docs/specs/M02.md. Review before
   implementation. Keep M01 fixed, with no push or final scoring.
+
+## 12 · M02 Architect to project manager to Implementer
+
+- On `milestone/02-diversity-pilot` after `59ed30e`, approved
+  [M02](specs/M02.md) after checking all roadmap section 2 requirements.
+  Architect wrote the specification only. Use a predeclared 6,000-ID
+  development sample, remove M01 sample IDs and local validation/final
+  groups in addition to future reservations, and run a single grouped
+  pilot. All four batches must be committed before revealing pool labels.
+- `sha256sum` matched the two saved M01 cohort manifests, accepted inputs,
+  future reservations, pinned raw files and partition contract in the spec.
+  No changes to training code, no M02 test results or review findings yet.
+- Next action is for the Implementer to implement the approved specification,
+  add tests and document the command. Leave candidate changes uncommitted
+  until independent approval. PM will verify the pilot using the M01 inputs
+  in `../resumed` and `../raw` and arrange the full review.
