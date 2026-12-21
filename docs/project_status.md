@@ -405,3 +405,21 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
 - No M03 verdict or training results yet. Next action is for the Implementer
   to write code and tests, with PM running the trial and verifying it before
   scaling. Use ../resumed, ../m02, ../raw and ../xtb-dist/bin/xtb as inputs.
+
+## 23 · M03 preliminary review and independent input audit
+
+- Branch `milestone/03-predictor-comparison` at `ea41ae0`. Reviewer found
+  no design blocker. The xTB smoke log repeats the frontier table and
+  rounds its eV eigenvalues. The Implementer was asked to allow printed
+  precision, reject conflicting values, and flag small subgroup sizes.
+- From the parent workspace
+  `PYTHONPATH=dft-to-ml OPENBLAS_NUM_THREADS=1 dft-to-ml/.venv/bin/python m03_check_inputs.py`
+  rebuilt the 2,063 graph rows independently. Removing non-conjugated
+  bonds and counting non-singleton fragments agreed with v2 conjugation
+  presence. Charges were finite. Fluorinated counts were 13/1,200 and
+  4/863. All four fluorinated validation molecules were among the 250
+  conjugated rows. Do not attribute individual feature effects to fluorine.
+- PM started `dft-to-ml/.venv/bin/python m03_targets.py` in the parent
+  for a separate audit of the permitted IDs only. No M03 approval yet.
+  Next action is to verify target coverage and run the candidate trial
+  after the Implementer hands it off.
