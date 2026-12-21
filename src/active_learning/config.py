@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 
 STRATEGIES = ('random', 'diversity', 'uncertainty', 'uncertainty_diversity')
 DEFAULTS = {
@@ -62,7 +63,24 @@ def _merge(default, supplied, path='config'):
 
 
 def validate(supplied):
-    c = _merge(DEFAULTS, supplied)
+    if not isinstance(supplied, dict):
+        raise ValueError('config: expected object')
+    # Development-only cohorts are opt-in so existing expanded configs and
+    # experiment hashes retain their original shape.
+    c = _merge(DEFAULTS, {key: value for key, value in supplied.items() if key != 'development'})
+    if 'development' in supplied:
+        development = supplied['development']
+        keys = {'cohort_version', 'validation_only', 'provenance_sha256', 'reservation_sha256', 'sample_sha256'}
+        if not isinstance(development, dict) or set(development) != keys:
+            raise ValueError('Incomplete development cohort contract')
+        if development['validation_only'] is not True or c['mode'] != 'retrospective' or c['split']['mode'] != 'group':
+            raise ValueError('Development cohorts require validation-only grouped retrospective runs')
+        if not isinstance(development['cohort_version'], str) or not development['cohort_version']:
+            raise ValueError('Missing development cohort version')
+        for key in ('provenance_sha256', 'reservation_sha256', 'sample_sha256'):
+            if not isinstance(development[key], str) or re.fullmatch('[a-f0-9]{64}', development[key]) is None:
+                raise ValueError(f'development.{key}: SHA-256 required')
+        c['development'] = copy.deepcopy(development)
     canonical(c)  # rejects NaN/Inf anywhere, including unused settings
     def enum(value, allowed, key):
         if value not in allowed:
@@ -125,7 +143,6 @@ def validate(supplied):
         integer(seed, 0, 'repeat seed')
     if c['target_mae_ev'] is not None and (type(c['target_mae_ev']) not in (int, float) or c['target_mae_ev'] < 0):
         raise ValueError('target_mae_ev must be nonnegative or null')
-    import re
     for k in ['sha256', 'exclusions_sha256', 'official_exclusions_sha256']:
         v = c['source'][k]
         if (v is None and k != 'sha256'):

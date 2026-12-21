@@ -55,21 +55,23 @@ def select(strategy, eligible, labeled, features, count, config, repeat, round_n
         if len(predicted)!=len(candidates) or not np.isfinite(predicted).all():raise ValueError('Nonfinite acquisition disagreement')
         scores=dict(zip(candidates,map(float,predicted)))
         if len(set(scores.values()))<=1:warning='Degenerate equal disagreement; deterministic tie ordering retained'
+    ranking = sorted(scores, key=lambda ident: (-scores[ident], ident))
+    uncertainty_ranks = {ident: rank for rank, ident in enumerate(ranking, 1)}
     if strategy=='random':
         chosen=np.random.default_rng(seed_for(seed,repeat,round_number,'random_selection')).choice(candidates,size=count,replace=False).tolist()
         rows=[{'source_record_id':i,'diversity_distance':None,'diversity_rank':None} for i in chosen]
     elif strategy=='uncertainty':
-        rows=[{'source_record_id':i,'diversity_distance':None,'diversity_rank':None} for i in sorted(candidates,key=lambda i:(-scores[i],i))[:count]]
+        rows=[{'source_record_id':i,'diversity_distance':None,'diversity_rank':None} for i in ranking[:count]]
     elif strategy in ('diversity','uncertainty_diversity'):
         shortlist=candidates
         if strategy=='uncertainty_diversity':
             length=min(len(candidates),max(count,min(20*count,a['shortlist_cap'])))
-            shortlist=sorted(candidates,key=lambda i:(-scores[i],i))[:length]
+            shortlist=ranking[:length]
         rows=maxmin(shortlist,features.fingerprints(shortlist),features.fingerprints(sorted(labeled)),count,a['chunk_size'])
     else:raise ValueError('Unknown strategy')
     for order,row in enumerate(rows):
         row["selection_order"] = order
         ident=row['source_record_id'];row['uncertainty_ev']=scores.get(ident)
-        row['uncertainty_rank']=sorted(scores,key=lambda i:(-scores[i],i)).index(ident)+1 if ident in scores else None
+        row['uncertainty_rank']=uncertainty_ranks.get(ident)
     return rows,{'candidate_ids':candidates,'candidate_hash':hashed(candidates),'capped':a['candidate_cap'] is not None,'warning':warning,
                  'seeds':{'cap':seed_for(seed,repeat,round_number,'candidate_cap'),'random':seed_for(seed,repeat,round_number,'random_selection')}}

@@ -1,7 +1,9 @@
 """Allowlisted pre-calculation features; IDs, labels, relaxed data never enter X."""
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 import json
+from collections.abc import Iterable
 import numpy as np
 from rdkit import rdBase
 from rdkit.Chem import rdFingerprintGenerator
@@ -28,13 +30,17 @@ class CandidateFeatures:
         if set(self.names) - allowed:
             raise FeatureError('Feature allowlist violated')
 
-    def fingerprints(self,ids):
-        positions={ident:i for i,ident in enumerate(self.ids)}
-        return FingerprintRows(self.binary,np.asarray([positions[i] for i in ids]))
+    @cached_property
+    def _positions(self) -> dict[str, int]:
+        return {ident: index for index, ident in enumerate(self.ids)}
 
-    def rows(self, ids, binary=False):
-        positions = {ident:i for i,ident in enumerate(self.ids)}
-        return (self.binary if binary else self.x)[[positions[i] for i in ids]]
+    def fingerprints(self, ids: Iterable[str]) -> 'FingerprintRows':
+        """Return a lazy binary fingerprint row view in the requested order."""
+        return FingerprintRows(self.binary,np.asarray([self._positions[i] for i in ids], dtype=np.intp))
+
+    def rows(self, ids: Iterable[str], binary: bool = False) -> np.ndarray:
+        """Retrieve model rows or binary fingerprints in the requested order."""
+        return (self.binary if binary else self.x)[[self._positions[i] for i in ids]]
 
 
 class FingerprintRows:

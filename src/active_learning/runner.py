@@ -1,12 +1,13 @@
 """Synchronous orchestration. Selection sees X and committed labels only."""
 import json
+import math
 import time
 from .config import canonical,hashed
 from .state import crash
 from .experiment import read_features
 from .oracle import RetrospectiveOracle,EvaluationOracle
 from . import models
-from .acquisition import select as choose
+from .acquisition import disagreement, select as choose
 from .evaluation import metrics,prediction_rows
 
 
@@ -61,6 +62,21 @@ def select(s,repeat,strategy,failpoint=None):
     rows,metadata=choose(strategy,eligible,sorted(labels),feature,b,config,repeat,round_number,
         lambda ids:models.predict(bundle,feature,ids,config['acquisition']['chunk_size'])['uncertainty'])
     metadata['acquisition_seconds']=time.perf_counter()-started
+    trace = None
+    if config.get('development') and repeat == 0 and strategy == 'uncertainty' and round_number == 1:
+        first = rows[0]
+        ident = first['source_record_id']
+        members = models.member_predictions(bundle, feature, ident)
+        mean, sd = disagreement([[value] for value in members])
+        if not math.isclose(float(sd[0]), first['uncertainty_ev'], rel_tol=0, abs_tol=1e-12):
+            raise ValueError('Individual committee predictions disagree with the acquisition score')
+        trace = {'version':1,'repeat':repeat,'strategy':strategy,'round':round_number,
+                 'source_record_id':ident,'input_smiles':feature.smiles[feature._positions[ident]],
+                 'representation':config['representation'],'feature_hash':feature.settings_hash,
+                 'checkpoint_round':cp['round'],'checkpoint_sha256':sha,'model_version':bundle['metadata']['version'],
+                 'member_predictions_ev':members,'mean_ev':float(mean[0]),'sample_sd_ev':float(sd[0]),
+                 'candidate_count':len(metadata['candidate_ids']),'candidate_hash':metadata['candidate_hash'],
+                 'rank':first['uncertainty_rank'],'rank_rule':'descending sample SD; lexical source ID breaks ties'}
     crash('before_reservation',failpoint)
     with s.transaction(failpoint):
         s.db.execute('INSERT INTO rounds VALUES (?,?,?,?,?)',(repeat,strategy,round_number,'reserved',canonical(metadata)))
@@ -68,6 +84,8 @@ def select(s,repeat,strategy,failpoint=None):
             ident=row['source_record_id'];calc=hashed([s.meta('experiment_hash'),repeat,strategy,ident,1])
             s.db.execute('INSERT INTO selections VALUES (?,?,?,?,?)',(repeat,strategy,round_number,ident,canonical(row)))
             s.db.execute('INSERT INTO attempts(repeat,strategy,id,attempt,round,calculation_id,status) VALUES (?,?,?,1,?,?,?)',(repeat,strategy,ident,round_number,calc,'reserved'))
+        if trace is not None:
+            s.artifact('trace/pre_acquisition.json', canonical(trace).encode(), 'pre_acquisition_trace', failpoint)
         s.event('reserved',{'repeat':repeat,'strategy':strategy,'round':round_number,'ids':[r['source_record_id'] for r in rows]})
     crash('after_reservation',failpoint)
     return {'status':'reserved','round':round_number,'ids':[r['source_record_id'] for r in rows]}

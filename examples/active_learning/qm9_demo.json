@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "dataset": "qm9",
+  "source": {
+    "path": "dsgdb9nsd.xyz.tar.bz2",
+    "sha256": "3a63848ac80691bdb8d41834b575afad345b9300d7a2db0c38adb7f6eaa8360c",
+    "exclusions_path": "uncharacterized.txt",
+    "exclusions_sha256": "3aa5115d540b356de94791d4a74c3bf1ed91c469ecf52a4f5d7cc0506fe02e24",
+    "exclusions_kind": "official",
+    "official_exclusions_sha256": "3aa5115d540b356de94791d4a74c3bf1ed91c469ecf52a4f5d7cc0506fe02e24"
+  },
+  "representation": {"version": "input_2d_v2", "kind": "bit", "radius": 2, "bits": 2048, "chirality": true},
+  "split": {"mode": "group", "policy": "murcko_plus_generic_acyclic_v1", "final_fraction": 0.2, "validation_fraction": 0.2},
+  "repeat_seeds": [42],
+  "budgets": {"initial": 100, "batch": 25, "max_labels": 150, "max_attempts": 150, "rounds": 2},
+  "models": {"members": 5, "trees": 100, "downstream_trees": 100, "max_depth": 20, "min_samples_leaf": 2, "max_features": 1.0, "ridge_alpha": 1.0},
+  "acquisition": {"strategies": ["random", "uncertainty"], "candidate_cap": null, "shortlist_cap": 5000, "chunk_size": 4096},
+  "resources": {"threads": 1, "memory_mb": 2048}
+}

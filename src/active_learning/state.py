@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import fcntl
 import json
+import os
 import sqlite3
 from pathlib import Path
 from .config import canonical, hashed, validate
@@ -96,9 +97,7 @@ class Store:
         from .datasets import verify_sources
         verify_sources(config)
         for a in self.rows('SELECT * FROM artifacts'):
-            path=self.root/a['path']
-            if not path.is_relative_to(self.root) or file_hash(path)!=a['sha256']:
-                raise ValueError('Artifact hash/path changed: '+a['path'])
+            self._check_artifact(a)
         import numpy as np, sklearn
         from rdkit import rdBase
         if self.meta('environment')!={'numpy':np.__version__,'sklearn':sklearn.__version__,'rdkit':rdBase.rdkitVersion}:
@@ -140,6 +139,45 @@ class Store:
         sha=file_hash(path)
         self.db.execute('INSERT INTO artifacts VALUES (?,?,?)',(relative,sha,kind))
         return sha
+
+    def _check_artifact(self, artifact: dict) -> Path:
+        path = (self.root / artifact['path']).resolve()
+        if not path.is_relative_to(self.root) or not path.is_file() or file_hash(path) != artifact['sha256']:
+            raise ValueError('Artifact hash/path changed: ' + artifact['path'])
+        return path
+
+    def verified_artifact(self, relative: str, kind: str, digest: str | None = None) -> tuple[Path, str]:
+        """Check an artifact reference against both the registry and actual bytes."""
+        registered = self.rows('SELECT * FROM artifacts WHERE path=?', (relative,))
+        if not registered or registered[0]['kind'] != kind or (digest is not None and registered[0]['sha256'] != digest):
+            raise ValueError('Artifact registration differs: ' + relative)
+        return self._check_artifact(registered[0]), registered[0]['sha256']
+
+    def publish_staged(self, relative: str, staged: Path, kind: str, failpoint: str | None = None) -> str:
+        """Publish a staged, potentially large file inside the current transaction."""
+        path = self.root / relative
+        if not path.resolve().is_relative_to(self.root):
+            raise ValueError('Unsafe artifact path')
+        digest = file_hash(staged)
+        if self.rows('SELECT 1 FROM artifacts WHERE path=?', (relative,)):
+            self.verified_artifact(relative, kind, digest)
+            return digest
+        if path.exists():
+            if file_hash(path) != digest:
+                raise ValueError('Unreferenced artifact conflicts; retain it for review: ' + relative)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with staged.open('rb') as stream:
+                os.fsync(stream.fileno())
+            os.replace(staged, path)
+            directory = os.open(path.parent, os.O_DIRECTORY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        crash('after_artifact_rename', failpoint)
+        self.db.execute('INSERT INTO artifacts VALUES (?,?,?)', (relative,digest,kind))
+        return digest
 
     def event(self,kind,data):self.db.execute('INSERT INTO events(kind,data) VALUES (?,?)',(kind,canonical(data)))
     def ensure_mutable(self):

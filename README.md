@@ -25,30 +25,56 @@ training-data budget.
 
 ## Quick start
 
-Use Python 3.12+ and [uv](https://docs.astral.sh/uv/). From a fresh checkout:
+Use Python 3.12 and [uv](https://docs.astral.sh/uv/). In a checkout containing
+the M01 reproduction, install the locked environment from the repository root.
 
 ```bash
-git clone https://github.com/ayxiao227/dft-to-ml.git
-cd dft-to-ml
 uv sync --locked
-uv run python -m src.active_learning.smoke --output data/al_demo
 ```
 
-This runs a small **synthetic** experiment, including strategy comparisons,
-pause/resume checks, and report generation. It needs no Gaussian installation,
-cluster access, or dataset download. The command prints the paths to the generated Markdown reports
-under `data/al_demo/`. Use a new output directory when rerunning.
+Choose any of the three routes from the repository root.
 
-To run the offline tests:
+| Route | Command |
+|---|---|
+| Replot the published benchmark tables | `uv run --locked python results/qm9_active_learning/plot.py` |
+| Check the software offline with synthetic labels | `uv run --locked python -m src.active_learning.smoke --output data/al_demo` |
+| Train and report the real QM9 example | `uv run --locked python -m src.active_learning.qm9_demo --output data/qm9_demo` |
+
+The synthetic check exercises strategy comparisons, pause and resume, and report
+generation. Use a new output directory to repeat it. The real example downloads
+two original Figshare files, verifies the pinned SHA-256 digests, then curates
+the full archive. To use verified files already on disk, add
+`--raw-dir /path/to/raw` with `dsgdb9nsd.xyz.tar.bz2` and
+`uncharacterized.txt` in that directory. Run the same real command with the same
+paths to resume after interruption. Plan for one CPU thread, several GiB of RAM
+and a few GiB of free disk including the Python environment and about 87 MB of
+raw inputs. Neither example requires a Gaussian installation, GPU or cluster.
+
+The real example uses the independently versioned `qm9-official-m01-v1`
+cohort. It reserves the union of three future chemical-group splits before
+sampling 2,000 molecules by ID. The random and uncertainty arms share 100
+initial training labels and acquire two batches of 25 each. The report shows MAE
+on separate validation groups at 100, 125 and 150 labels. Validation labels are
+additional to the training budget. The local final groups remain unused and
+finalization is disabled.
+
+Open the printed report and `trace.md` paths to follow an uncertainty selection
+from its input SMILES and five forest predictions through its rank, revealed
+QM9 gap and the change in committee validation MAE after refitting. The
+`cohort/` directory records source hashes, curation rules, accepted IDs,
+exclusions, reservations and sampled IDs. The `experiment/` directory keeps the
+resolved configuration, partitions and saved checkpoints. `ordered_selections.json`
+lists the selected molecules in batch order. `resources.json` gives measured wall time, peak process memory and
+output disk usage. The one-split example measures workflow reproducibility.
+It cannot establish a selection advantage, calibrated uncertainty, external
+generalization or DFT savings. The protocol and verification gates are in
+[the M01 specification](docs/specs/M01.md).
+
+Run the offline regression tests after dependency setup.
 
 ```bash
-uv run python -m unittest discover -s tests -v
+uv run --locked --offline python -m unittest discover -s tests -v
 ```
-
-For real data, follow the [QM9 walkthrough](docs/workflows.md#separate-qm9-benchmark)
-or the [Gaussian workflow](docs/workflows.md#generate-inputs). Gaussian calculations
-require Gaussian 16; the supplied submission scripts target Michigan’s Great Lakes
-cluster and need adjustment for other clusters.
 
 ## QM9 active-learning benchmark
 
@@ -93,13 +119,16 @@ is a **DFT orbital gap**, not an experimental optical gap.
 
 ## Further reading
 
-- [Workflow reference](docs/workflows.md): data preparation, Gaussian jobs, training,
-  and evaluation commands.
-- [Active-learning guide](docs/active_learning.md): experiment setup, selection
-  strategies, resume behavior, and reports.
-- [Audit and limitations](AUDIT.md): scientific assumptions and remaining checks.
+- For experiment setup, strategy definitions and resume behavior, see
+  [the active-learning guide](docs/active_learning.md).
+- For legacy QM9 analysis on optimized structures, see
+  [the separate QM9 benchmark workflow](docs/workflows.md#separate-qm9-benchmark).
+- For optional Gaussian 16 and cluster setup, see
+  [the Gaussian workflow](docs/workflows.md#generate-inputs).
+- For background assumptions and limitations, see [the audit](AUDIT.md).
 
-The implementation is in [`src/`](src/), with configuration templates in
-[`examples/active_learning/`](examples/active_learning/) and regression tests in
-[`tests/`](tests/).
+[`src/acquisition.py`](src/acquisition.py) downloads PubChem data.
+[`src/active_learning/acquisition.py`](src/active_learning/acquisition.py) selects
+molecules for the next labeling batch. See [the configuration templates](examples/active_learning/)
+and [regression tests](tests/) for workflow entry points and examples.
 

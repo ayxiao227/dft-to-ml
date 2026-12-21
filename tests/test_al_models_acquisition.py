@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import numpy as np
-from src.active_learning.config import validate
+from src.active_learning.config import hashed, seed_for, validate
 from src.active_learning.features import featurize, CandidateFeatures
 from src.active_learning.records import MolecularRecord
 from src.active_learning.models import fit,predict,serialize,load
@@ -62,3 +62,48 @@ class Algorithms(unittest.TestCase):
             self.assertEqual(predict(restored,f,f.ids),b)
             p.write_bytes(b'tampered')
             with self.assertRaises(ValueError):load(p,sha,c,f.settings_hash)
+
+    def test_lookup_and_selector_parity_with_preport_order(self):
+        config = small_config()
+        config['acquisition']['shortlist_cap'] = 4
+        ids = tuple('abcdefghijkl')
+        binary = np.asarray([[int(bit in (i % 6, (i + 2) % 7)) for bit in range(8)]
+                             for i in range(len(ids))], dtype=np.uint8)
+        features = CandidateFeatures(ids, ids, ('HeavyAtomCount',), np.arange(len(ids)).reshape(-1,1), binary, 'test')
+        wanted = ['g', 'a', 'g', 'e']
+        direct = [ids.index(ident) for ident in wanted]
+        np.testing.assert_array_equal(features.rows(wanted), features.x[direct])
+        np.testing.assert_array_equal(features.rows(wanted, binary=True), binary[direct])
+        np.testing.assert_array_equal(features.fingerprints(wanted)[:], binary[direct])
+        np.testing.assert_array_equal(features.fingerprints([])[:], binary[[]])
+        for lookup in (features.rows, features.fingerprints):
+            with self.assertRaises(KeyError):
+                lookup(['z'])
+
+        eligible = ids[2:]
+        for scores in (dict.fromkeys(eligible, 0.), dict(zip(eligible, [4.,4.,4.,2.,2.,2.,1.,1.,0.,0.]))):
+            for strategy in ('random','diversity','uncertainty','uncertainty_diversity'):
+                scored = strategy.startswith('uncertainty')
+                order = sorted(scores, key=lambda ident: (-scores[ident], ident)) if scored else []
+                if strategy == 'random':
+                    seed = seed_for(config['repeat_seeds'][0], 0, 1, 'random_selection')
+                    chosen = np.random.default_rng(seed).choice(eligible,size=2,replace=False).tolist()
+                elif strategy == 'uncertainty':
+                    chosen = order[:2]
+                else:
+                    shortlist = order[:4] if scored else eligible
+                    expected = maxmin(shortlist, binary[[ids.index(i) for i in shortlist]], binary[:2], 2)
+                    chosen = [row['source_record_id'] for row in expected]
+                for chunk in (1, 3, 99):
+                    config['acquisition']['chunk_size'] = chunk
+                    for candidates in (eligible, eligible[::-1], eligible[::2] + eligible[1::2]):
+                        with self.subTest(strategy=strategy, chunk=chunk, scores=scores, candidates=candidates):
+                            rows, metadata = select(strategy,candidates,ids[:2],features,2,config,0,1,
+                                                    lambda candidates:[scores[i] for i in candidates])
+                            self.assertEqual([row['source_record_id'] for row in rows], chosen)
+                            self.assertEqual([row['selection_order'] for row in rows], [0,1])
+                            self.assertEqual(metadata['candidate_hash'], hashed(sorted(eligible)))
+                            self.assertEqual([row['uncertainty_rank'] for row in rows],
+                                             [order.index(ident)+1 if scored else None for ident in chosen])
+                            warning = 'Degenerate equal disagreement; deterministic tie ordering retained'
+                            self.assertEqual(metadata['warning'], warning if scored and len(set(scores.values())) == 1 else None)

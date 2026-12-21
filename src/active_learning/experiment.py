@@ -6,23 +6,60 @@ import tempfile
 import numpy as np
 import sklearn
 from rdkit import rdBase
+from src.qm9 import PROTOCOL as QM9_PROTOCOL
 from .config import validate,canonical,hashed
-from .datasets import load_source
+from .datasets import load_source,validate_labeled,verify_sources
 from .features import featurize,CandidateFeatures,metadata
-from .partitioning import freeze
+from .partitioning import development_inputs,freeze
+from .records import MolecularRecord
 from .state import Store
 
 
-def initialize(config,root):
+def initialize(config: dict, root: Path | str, *,
+               curated: tuple[list[MolecularRecord], dict, list[dict]] | None = None,
+               reservation: dict | None = None) -> Path:
+    """Build immutable assets, optionally from an already reserved development sample."""
     config=validate(config);root=Path(root).resolve()
     if root.exists():
         with Store(root) as s:
             if s.meta('config_hash')!=hashed(config):raise ValueError('Existing experiment config differs')
         return root
-    records,labels,ledger=load_source(config)
+    development = config.get('development')
+    if development is None:
+        if curated is not None or reservation is not None:
+            raise ValueError('Prepared records require a development cohort contract')
+        records,labels,ledger=load_source(config)
+    else:
+        if curated is None or reservation is None:
+            raise ValueError('Development cohort initialization requires the checked sample and reservation')
+        if hashed(reservation) != development['reservation_sha256']:
+            raise ValueError('Development reservation hash changed')
+        records, labels, ledger = curated
+        inputs = [(record.source_record_id, record.input_smiles) for record in records]
+        if len(development_inputs(inputs, reservation)) != len(inputs):
+            raise ValueError('Reserved group or source ID in development sample')
+        ids = [ident for ident, _ in inputs]
+        if hashed(ids) != development['sample_sha256'] or set(ids) != set(labels):
+            raise ValueError('Development sample IDs or label membership differ')
+        source = config['source']
+        source_hashes = {key: source[key] for key in ('sha256', 'exclusions_sha256')}
+        if config['dataset'] != 'qm9' or reservation.get('source_hashes') != source_hashes:
+            raise ValueError('Development dataset or reserved source differs from the QM9 config')
+        if any(record.dataset != 'qm9' or record.source_hash != source['sha256'] for record in records):
+            raise ValueError('Development record dataset or source differs from the verified QM9 source')
+        if any(not isinstance(label, dict) or label.get('source_record_id') != ident for ident, label in labels.items()):
+            raise ValueError('Development label source record IDs must match their table keys')
+        if config['protocol']['observed_protocol_id'] not in (None, QM9_PROTOCOL):
+            raise ValueError('Development config violates the QM9 label protocol')
+        validate_labeled(list(labels.values()), QM9_PROTOCOL, provenance='publisher_qm9')
+        verify_sources(config)
     root.parent.mkdir(parents=True,exist_ok=True)
     temp=Path(tempfile.mkdtemp(prefix='.'+root.name+'.init.',dir=root.parent))
-    features,records,rejected=featurize(records,config['representation'],cache=root.parent/'_al_feature_cache',array_dir=temp/'feature_work');ledger.extend(rejected)
+    cache = None if development else root.parent/'_al_feature_cache'
+    features,records,rejected=featurize(records,config['representation'],cache=cache,array_dir=temp/'feature_work')
+    if development and rejected:
+        raise ValueError(f'Development features lost {len(rejected)} sample rows: {rejected[0]}')
+    ledger = [*ledger, *rejected]
     labels={i:labels[i] for i in features.ids if i in labels}
     partitions=[freeze(records,config,repeat) for repeat in range(len(config['repeat_seeds']))]
     # Matrices are memory mapped; fail if even one scoring chunk exceeds the limit.
@@ -52,6 +89,8 @@ def initialize(config,root):
             s.artifact(f'repeat_{repeat}/partitions.json',canonical(p).encode(),'partitions')
             for r in p['rows']:s.db.execute('INSERT INTO partitions VALUES (?,?,?,?)',(repeat,r['source_record_id'],r['origin'],r['group_key']))
             for role,origins in [('pool',('initial','pool')),('validation',('validation',)),('final',('final',))]:
+                if development and role == 'final':
+                    continue
                 subset={r['source_record_id']:labels[r['source_record_id']] for r in p['rows'] if r['origin'] in origins and r['source_record_id'] in labels}
                 if config['mode']=='prospective' and role!='pool':continue
                 s.artifact(f'repeat_{repeat}/oracle_{role}.json',canonical(subset).encode(),'isolated_oracle_'+role)

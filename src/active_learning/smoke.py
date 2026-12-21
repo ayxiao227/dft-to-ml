@@ -143,7 +143,7 @@ def acceptance(output,render=True):
             np.testing.assert_allclose([r['predicted_gap_ev'] for r in x],[r['predicted_gap_ev'] for r in y],rtol=0,atol=1e-12)
     results['resume']='identical memberships/selections and numerically equivalent predictions'
     results['prospective']=prospective(root)
-    results['real_qm9']='unrun: verified local raw archive/exclusion set unavailable; no automatic download'
+    results['real_qm9']='For the real-data example, run python -m src.active_learning.qm9_demo --output data/qm9_demo'
     atomic_write(root/'acceptance.json',canonical(results).encode());return results
 
 
