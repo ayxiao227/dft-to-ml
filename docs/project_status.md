@@ -228,3 +228,24 @@ Keep main unchanged. No PR, merge, publication or M03 without Austin's approval.
   add tests and document the command. Leave candidate changes uncommitted
   until independent approval. PM will verify the pilot using the M01 inputs
   in `../resumed` and `../raw` and arrange the full review.
+
+## 13 · M02 input-only and selector checks
+
+- PM checks on `milestone/02-diversity-pilot`, approved design `41d174f`.
+  Implementation in progress, no Reviewer decision. The following temporary
+  audit scripts and logs live in the workspace parent, outside the repository.
+- `dft-to-ml/.venv/bin/python m02_population.py` independently reconstructed
+  the split from public cohort metadata, chemical groups and a permutation
+  of the sorted group names. Of 40,507 eligible molecules, the 6,000 sampled
+  IDs have sorted canonical digest
+  `2dfdce331cc9446bc52784674607a783226f51dc470ea1d2f8b1c0f8435e7ccf`.
+  Expected 200 initial, 4,937 pool and 863 validation across 336 validation
+  groups. Only 23 validation structures met the conjugated-carbonyl rule
+  in an independent SMARTS check. No labels used.
+- `PYTHONPATH=dft-to-ml dft-to-ml/.venv/bin/python m02_ties.py` used those
+  actual candidate fingerprints with artificial scores of one or seven
+  distinct values. Reversed input order and chunk sizes 63 and 6,000
+  matched independently constructed A–D selections in all 16 cases.
+  The reference computed similarity using RDKit BulkTanimotoSimilarity.
+- Next action is to finish the candidate and targeted tests, then run the
+  real pilot and arrange independent review. No M02 implementation committed.
