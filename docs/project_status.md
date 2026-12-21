@@ -423,3 +423,19 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
   for a separate audit of the permitted IDs only. No M03 approval yet.
   Next action is to verify target coverage and run the candidate trial
   after the Implementer hands it off.
+
+## 24 · M03 Reviewer to Implementer before the timing trial
+
+- At `209ddf7` on `milestone/03-predictor-comparison`, PM's independent
+  `m03_targets.py` verified the 2,063 eligible gaps, reusing 1,143 prior
+  checks and reading 920 additional permitted archive members. The
+  independent `m03_ref_fit.py` reference fits on the frozen rows completed
+  for the three direct forests at all three budgets. Pending comparison
+  with implementation output. Logs live in the workspace parent.
+- Reviewer tested the first xTB parser against the water fixture and
+  altered outputs. Valid 14.64541042 eV parsed, but false termination,
+  conflicting convergence, unsupported trailing units, a blank version
+  and a conversion overflow exposed errors. PM sent the findings to the
+  Implementer. No formal verdict yet.
+- Next action is to check the regressions and run the initial 20-ID trial
+  only, auditing saved geometry and orbitals before scaling.
