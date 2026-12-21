@@ -149,3 +149,31 @@ Keep main unchanged. No PR, merge, publication or M02 without Austin's approval.
   `check_targets.py` and `check_runs.py` from the workspace parent with
   the locked interpreter. These are local audit scripts, outside the project.
   Pass the outputs to the Reviewer for a final decision.
+
+## 09 · Project manager to Reviewer for the M01 decision
+
+- Resumed from `92e7289` on `milestone/01-qm9-reproduction`. The approved
+  specification is at `886126e`. No code changes since the 53-test pass.
+  The earlier identity and numerical boundary findings are addressed.
+- The clean command in the specification finished in 1,888 s, using
+  471,089,152 bytes peak RSS and 152,081,538 output bytes including inputs.
+  The clean run used the original candidate report writer. The deliberate
+  crash after reservation was confirmed. Recovery via
+  `uv run --locked python -m src.active_learning.qm9_demo --output ../resumed --raw-dir ../raw`
+  completed. Running the corrected command with
+  `--output ../clean/data/qm9_demo` reopened those clean checkpoints and
+  generated the v2 report and ordered export. No fresh training rerun.
+- From the workspace parent, `dft-to-ml/.venv/bin/python check_targets.py`
+  verified all 1,560 non-final gaps and IDs per run against pinned XYZ data.
+  The same interpreter ran `check_committed.py` for all 300 committed labels
+  per run and `check_runs.py` for group isolation, sample membership, artifact
+  digests, independent committee ranking and validation MAE reconstruction.
+  These one-off checks and logs live outside Git. The first selection was
+  qm9_118409 with pre-query sample SD 1.411826 eV and gap 8.302194 eV.
+- Both arms reached 100, 125 and 150 labels. All 24 MAEs matched exactly,
+  with no final scores. `cmp` confirmed byte-identical ordered selections.
+  All 8,040 validation rows matched except the checkpoint hash. The trace
+  also differed only by this hash. Serialized models include run-specific
+  timing and resolved configuration metadata. Both sets of hashes verified.
+- Next action is for the Reviewer to assess this evidence and issue a
+  verdict. Commit the candidate only on approval. No M02 work authorized.
