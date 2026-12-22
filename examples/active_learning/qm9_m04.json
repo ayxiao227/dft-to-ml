@@ -1,0 +1,40 @@
+{
+  "version": "qm9-acquisition-m04-v1",
+  "target": "QM9-original-B3LYP-6-31G(2df,p)-gas-v1",
+  "property": "HOMO-LUMO gap",
+  "hartree_to_ev": 27.211386245988,
+  "groups": "murcko_plus_generic_acyclic_v1",
+  "development": "Exclude all reserved IDs and groups, M01 sample IDs and local holdout groups, and all M02 sample IDs",
+  "fresh_ids_sha256": "1d1cc10bd33aaa4873f735012c63ebf691bbd2f3e7e3bb2af969a161fe5d4635",
+  "splits": [
+    {"final_seed": 1001, "validation_seed": 2001, "expected_rows": [26533, 7974, 20491]},
+    {"final_seed": 1002, "validation_seed": 2002, "expected_rows": [22032, 12475, 26986]},
+    {"final_seed": 1003, "validation_seed": 2003, "expected_rows": [28368, 6139, 21604]}
+  ],
+  "validation_group_fraction": 0.2,
+  "repeat_seeds": [42, 43, 44],
+  "initialization": "default_rng(repeat_seed).choice(sorted(training), initial, replace=False), paired across arms",
+  "seed_policy": "seed_for(repeat_seed, zero-based repeat index within split, round, purpose, member). Model rounds 0-10, acquisitions 1-10. Same seeds across arms.",
+  "budgets": {"initial": 200, "batch": 100, "rounds": 10, "max_labels": 1200},
+  "representation": {"version": "input_2d_v2", "kind": "bit", "radius": 2, "bits": 2048, "chirality": true},
+  "predictor": "Mean of five molecule-bootstrap random forests with 28 input descriptors and Morgan bits",
+  "models": {"members": 5, "trees": 100, "bootstrap": false, "max_depth": 20, "min_samples_leaf": 2, "max_features": 1.0},
+  "threads": 1,
+  "arms": {"A": "random", "B": "uncertainty", "C": "uncertainty_random", "D": "uncertainty_diversity"},
+  "acquisition": {
+    "candidate_cap": null, "shortlist_cap": 5000, "chunk_size": 4096, "shortlist_size": 2000,
+    "ranking": "Descending committee sample SD (ddof=1), lexical ID ties",
+    "A": "Uniform full pool without replacement",
+    "B": "Highest disagreement",
+    "C": "Uniform shortlist without replacement",
+    "D": "Greedy MaxMin on shortlist using binary Morgan Tanimoto distance to labeled and already selected graphs, lexical ID ties",
+    "rounds": "B, C and D share the first ranking. C and D share its shortlist. Later B, C and D rerank their own remaining pools. A always samples uniformly without ranking. Freeze batches before revealing labels. No redraws, tuning, early stopping or transfer between arms."
+  },
+  "evaluation": {
+    "primary": "Final committee MAE in eV, D minus A. Trapezoidal integral over labels 200 through 1200 every 100, divided by 1000. Average starts within split then weight splits equally.",
+    "default": "A", "consider_D_if_mean_at_most_ev": -0.010, "minimum_strictly_negative_split_means": 2,
+    "also_review": ["resource costs", "P90 absolute errors"],
+    "secondary": ["endpoint MAE", "D minus C curve", "M02 chemical breakdowns"],
+    "final_access": "Only after explicit approval and verification of all 396 frozen checkpoints. Score each once."
+  }
+}

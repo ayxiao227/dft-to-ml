@@ -94,3 +94,22 @@ def freeze(records, config, repeat):
     sizes={role:sum(r['origin']==role for r in rows) for role in ['initial','pool','validation','final']}
     return {'rows':rows,'hash':hashed(rows),'sizes':sizes,'seeds':{'final':final_seed,'validation':val_seed,'initial':seed_for(seed,repeat,0,'initial')},
             'mode':s['mode'],'policy':s['policy'],'achieved_fractions':{k:v/n for k,v in sizes.items()}}
+
+
+def paired_starts(groups: dict[str, str], validation_seed: int, validation_fraction: float,
+                  start_seeds: list[int], budgets: dict, shortlist_size: int) -> tuple[list, list, list]:
+    """Split fresh groups once, then draw paired starts independently of that split."""
+    ids = sorted(groups)
+    if len(set(groups.values())) < 2 or not start_seeds or len(set(start_seeds)) != len(start_seeds):
+        raise ValueError('Need multiple groups and distinct starting seeds')
+    split = GroupShuffleSplit(n_splits=1, test_size=validation_fraction, random_state=validation_seed)
+    train, valid = next(split.split(ids, groups=[groups[i] for i in ids]))
+    universe = sorted(ids[j] for j in train)
+    validation = sorted(ids[j] for j in valid)
+    # Even the last acquisition needs a complete disagreement shortlist.
+    used = budgets['initial'] + (budgets['rounds'] - 1) * budgets['batch']
+    if len(universe) - used < max(shortlist_size, budgets['batch']):
+        raise ValueError('Insufficient pool for the last acquisition')
+    draws = [np.random.default_rng(seed).choice(universe, budgets['initial'], replace=False).tolist()
+             for seed in start_seeds]
+    return universe, validation, draws

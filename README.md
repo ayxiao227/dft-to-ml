@@ -154,6 +154,32 @@ measure sensitivity to training membership on one development split.
 See the [M03b protocol](docs/specs/M03b.md) for the pinned SelectedML
 rules, fallback, exclusions, hash evidence and interpretation.
 
+## M04 acquisition study plan
+
+The [M04 protocol](docs/specs/M04.md) asks whether choosing diverse
+molecules from an uncertainty shortlist beats random sampling at the same
+label budget. This command **only prepares the study**. It uses M01
+cohort and partition files and the M02 input partition. No QM9 archive,
+model fitting, acquisition, validation scores or final labels are needed.
+
+```bash
+uv run --locked --offline python -m src.active_learning.acquisition_study \
+  --demo-dir data/qm9_demo --pilot-dir data/m02 --output data/m04-plan
+```
+
+Open `data/m04-plan/report.md` for counts and overlaps. All three reserved
+final panels stay out of development. The remaining 34,507 eligible
+molecules exclude earlier samples, though some share a topology with pilot
+molecules. Each split has three starts of 200 molecules. The four arms
+share each start and its pool. The pool is the sorted training universe
+minus the initial IDs in `memberships.json`.
+
+The scientific digest covers the resolved `protocol.json` and memberships.
+`manifest.json` records that digest, file hashes and environment separately.
+A missing manifest indicates an incomplete plan. Always use a new output
+directory, including after interruption. Earlier benchmark scores below
+belong to a separate experiment.
+
 ## QM9 active-learning benchmark
 
 I compared four acquisition strategies on **119,452 curated QM9 molecules** across
