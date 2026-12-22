@@ -494,3 +494,22 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
 - Next action is to check the final cache audit and execute the entry 25
   command without --trial-only. Verify metrics with the independent
   `m03_audit_results.py` and inspect saved reports and plots.
+
+## 28 · M03 real comparison and independent audit
+
+- On `milestone/03-predictor-comparison` at `ecb66c9`, the Implementer's
+  `uv run --offline --locked python -m unittest discover -s tests -p 'test_al_predictor_comparison.py' -v`
+  passed 7 tests. The Reviewer passed 8 targeted tests including cost
+  allocation and validation perturbation. The full suite is running via
+  `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run --locked --offline python -m unittest discover -s tests -v`.
+- The entry 25 real command without --trial-only completed. The cache audit
+  verified 2,025 gaps and 38 embedding failures, including 22 in validation.
+  From the parent directory, `OPENBLAS_NUM_THREADS=1 dft-to-ml/.venv/bin/python -u m03_audit_results.py`
+  verified every prediction against independent calculations (30,672,
+  maximum absolute difference 0 eV), all 36 metrics rows, matched and full
+  counts, subgroups, examples and xTB costs. `sha256sum -c ../m03-run-sources.txt`
+  passed all seven production source checks. No RF correction beat both
+  controls at any budget. Only development validation was evaluated.
+- Next action is to verify the completed CLI replay and plots, confirm
+  supplementary tests and obtain the independent full-suite verdict.
+  Implementation files remain uncommitted until approval.
