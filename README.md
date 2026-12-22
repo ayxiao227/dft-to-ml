@@ -100,6 +100,35 @@ annotated MaxMin predictions. The report compares selection rules on one
 validation split. Full-pool random remains the default. See
 [the M02 specification](docs/specs/M02.md) for the four arms and their contrasts.
 
+## QM9 predictor comparison
+
+After M01 and M02, use a checkout containing M03 and a local xTB 6.7.1
+installation. Start with the timing trial.
+
+```bash
+uv run --locked python -m src.active_learning.predictor_comparison \
+  --demo-dir data/qm9_demo --pilot-dir data/m02 --raw-dir data/qm9_demo/raw \
+  --xtb /path/to/xtb/bin/xtb --output data/m03 --trial-only
+```
+
+The trial uses the first 20 training IDs and records original per-input
+costs, successful gaps and failures. Review `trial.json` and its example
+success. The trial rows identify the archived output in the `singlepoints/`
+subdirectory of the cache. Run the same command without `--trial-only` to
+verify and reuse those attempts, process the remaining IDs and render the
+comparison. The cache defaults to the sibling `data/m03-cache`. Supply
+`--parameter-dir` if your xTB parameter files live outside the distribution's
+`share/xtb` directory. Plan for one CPU thread and several GiB of memory and
+disk including the environment.
+
+The comparison holds training IDs fixed at 200, 600 and 1,200 labels. It reports
+the baseline RF, two descriptor additions, raw xTB, a constant correction and
+a learned residual correction. The full cohort counts baseline fallbacks
+where inputs fail. The matched analysis refits learned models on the same
+successful IDs. Open the printed `report.md` path for paired validation
+errors, coverage, compute, failures and example structures. The
+[M03 specification](docs/specs/M03.md) defines the frozen memberships and costs.
+
 ## QM9 active-learning benchmark
 
 I compared four acquisition strategies on **119,452 curated QM9 molecules** across

@@ -4,6 +4,7 @@ from functools import cached_property
 from pathlib import Path
 import json
 from collections.abc import Iterable
+from time import perf_counter
 import numpy as np
 from rdkit import rdBase
 from rdkit.Chem import rdFingerprintGenerator
@@ -58,7 +59,7 @@ def metadata(settings):
             'fingerprint': 'Morgan; numeric bit order; diversity always binary Tanimoto'}
 
 
-def featurize(records, settings, cache=None, array_dir=None):
+def featurize(records, settings, cache=None, array_dir=None, *, row_seconds: dict[str, float] | None = None):
     meta = metadata(settings); mh = hashed(meta)
     names = tuple(INPUT_FEATURES + [f'morgan_{i}' for i in range(settings['bits'])])
     generator = rdFingerprintGenerator.GetMorganGenerator(radius=settings['radius'], fpSize=settings['bits'], includeChirality=settings['chirality'])
@@ -68,6 +69,7 @@ def featurize(records, settings, cache=None, array_dir=None):
         values=np.lib.format.open_memmap(directory/'features_work.npy',mode='w+',dtype=np.float32,shape=(len(records),len(names)))
         fps=np.lib.format.open_memmap(directory/'binary_work.npy',mode='w+',dtype=np.uint8,shape=(len(records),settings['bits']))
     for record in sorted(records, key=lambda r: r.source_record_id):
+        started = perf_counter() if row_seconds is not None else None
         try:
             key = hashed([record.input_smiles, meta])
             path = Path(cache)/f'{key}.json' if cache else None
@@ -94,6 +96,9 @@ def featurize(records, settings, cache=None, array_dir=None):
             accepted.append(record)
         except (FeatureError, ValueError, RuntimeError) as exc:
             rejected.append({'source_record_id':record.source_record_id,'reason':str(exc),'stage':'input_features'})
+        finally:
+            if row_seconds is not None and started is not None:
+                row_seconds[record.source_record_id] = perf_counter() - started
     if not accepted:
         raise FeatureError('No usable input features')
     if array_dir:values.flush();fps.flush()
