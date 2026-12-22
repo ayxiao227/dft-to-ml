@@ -771,3 +771,68 @@ without Austin’s approval.
 - `git diff --check` passed. Implementation review remains pending.
   Next action is to run the input-only CLI against the isolated fixture
   after code handoff. This checkpoint contains only design and status.
+
+## 46 · M04 resumed input-only implementation
+
+- On `milestone/04-acquisition-study` after `e695da0`, recovered the
+  versioned configuration, paired-start helper and preflight CLI.
+  The prior design and input-only references are intact. No previous
+  M04 plan was present. Implementer is finishing tests and documentation.
+  Reviewer is inspecting the implementation against the approved design.
+- PM started `uv run --locked --offline python -m src.active_learning.acquisition_study --demo-dir ../m04-input-only/resumed --pilot-dir ../m04-input-only/m02 --output ../m04-plan`
+  with OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and MKL_NUM_THREADS set to 1.
+  Next action is to verify the plan and replay hash, then obtain the
+  independent test and review verdict. No study labels needed.
+
+## 47 · M04 implementation to Reviewer
+
+- At `e695da0` on `milestone/04-acquisition-study`, Implementer completed
+  the protocol, partition helper, CLI, README and offline tests.
+  With the entry 46 thread limits, `uv run --locked --offline python -m unittest discover -s tests -p 'test_al_acquisition_study.py' -v`
+  passed 5/5. `git diff --check` and `sha256sum -c ../m04-run.sha`
+  passed. The real CLI finished with three splits and nine starts.
+- Reviewer ran `OPENBLAS_NUM_THREADS=1 dft-to-ml/.venv/bin/python m04_review_evidence.py m04-plan`
+  from the parent. PM checked `python m04_verify.py m04-plan`. All nine
+  ordered starts, role digests, exact pool complements, exclusions,
+  overlaps and threshold agree. The scientific SHA-256 is
+  `53cc64ae7a700e36be072f1b6eacc73e3bec22e5bc1f23b2d2b8bac0edf4b658`.
+- Next action is the full suite and adversarial review, followed by a
+  clean replay of the reviewed source. No open findings so far.
+
+## 48 · M04 independent fixtures and execution planning
+
+- On `milestone/04-acquisition-study` at `e695da0`, Reviewer added
+  ID-disjoint but topology-sharing starts and a validation-seed check at
+  the minimum pool size. `uv run --locked --offline python -m unittest discover -s tests -p 'test_m04_review.py' -v`
+  passed 2/2. Full discovery is underway. No open review issues.
+- The Architect is assessing the subsequent development-only execution
+  design and one-round cost check. No additional implementation until a
+  specification is reviewed. Next action is to finish plan approval and
+  a clean offline replay. No final labels or public release.
+
+## 49 · Development-only execution specification
+
+- Local `milestone/04-acquisition-study` at `e695da0`. Architect handed
+  off [the execution specification](specs/M04-execution.md). PM approved
+  the one-round scope against the locked digest, original M02 committee
+  and M01 protections. `git diff --no-index --check` showed no whitespace
+  problems. No change to the protocol, thresholds or final scoring.
+- Allow split 1001, start 42 only. Require one shared initial fit, all
+  four choices sealed together before revealing additions, four isolated
+  refits and verified recovery. No validation or final targets. Stop at
+  measured resource estimates before any expansion.
+- Next action is to finish preflight approval, then implement and test
+  the execution pilot before relying on it. No pilot data read yet.
+
+## 50 · M04 preflight approved
+
+- Reviewer **APPROVED** the input-only plan on `milestone/04-acquisition-study`.
+  With entry 46 thread limits, `uv run --locked --offline python -m unittest discover -s tests -v`
+  passed 102/102 in 150.271 s. `git diff --check` and
+  `sha256sum -c ../m04-review-before.sha` passed. No open findings.
+  Approved preflight implementation is `84d9a32`, design `e695da0`.
+- PM started an audited replay using a clean detached worktree at
+  `84d9a32`. Next action is to check byte-for-byte equality of the plan,
+  protocol and summary. Implementer may now build the separately
+  specified one-round development pilot. The preflight approval does
+  not cover execution or final scoring.
