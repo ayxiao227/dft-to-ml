@@ -534,3 +534,31 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
   current source equality. The current hashes were verified in entry 28.
 - Next action is to obtain the Reviewer's expanded suite results and
   final verdict. Only commit the reviewed implementation on approval.
+
+## 30 · M03 approved and stopped
+
+- Reviewer verdict **APPROVED** on `milestone/03-predictor-comparison`.
+  Base `03c2f073b479143166859cabd157af2eeca18455`, specification
+  `ea41ae0770c71068bd031f775d59976d6827ffed`, preapproval checkpoint
+  `09373f6`, approved code and tests
+  `34c063229eb6be091e98d3ada0e396db6f6b0a66`.
+  The commit containing this entry is the final status checkpoint.
+- The Reviewer's entry 28 full-suite command passed 82/82 in 128.222 s.
+  Final supplementary discovery from entry 29 passed 10/10 in 6.803 s,
+  including one later baseline guard test. Together these cover 83
+  distinct tests. Source hashes and `git diff --cached --check` passed.
+  Parser and identity findings are resolved. No outstanding change requests.
+  Real-run manifest SHA-256 after replay is
+  `c3b06b59ce44997ab0027bf40a766376721b3cb93f173ffa835dbfbec71f895a`.
+- At 1,200 labels the full validation MAEs in eV were 0.380981 for RF,
+  0.383229 with conjugation, 0.377352 with all additions, 2.361592 for raw
+  xTB, 0.964699 with the mean shift and 0.812123 for the learned correction.
+  The latter beat the mean shift but lost to direct RF at all budgets
+  in both analyses. Keep the simple baseline. The negative corrected
+  predictions for qm9_3572 at 600 and 1,200 labels remain in the errors.
+- This is one previously examined validation split, with a single seeded
+  unoptimized conformer per successful embedding. No final-test labels,
+  new DFT calculations, external replication or optional GNN. Large raw
+  outputs remain local. See entry 29 for the source-version caveat.
+- Next action is to wait for Austin's explicit direction. No push, merge,
+  PR, publication or M04 work authorized. Do not repeat M03 on resume.
