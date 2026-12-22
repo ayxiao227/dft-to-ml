@@ -513,3 +513,24 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
 - Next action is to verify the completed CLI replay and plots, confirm
   supplementary tests and obtain the independent full-suite verdict.
   Implementation files remain uncommitted until approval.
+
+## 29 · M03 final Implementer handoff and replay
+
+- On `milestone/03-predictor-comparison` after `57ee432`, the Implementer
+  extended only the tests. With the entry 28 thread limits,
+  `uv run --locked --offline python -m unittest discover -s tests -p 'test_al_predictor_comparison.py' -v`
+  passed 10/10. Checks include interrupted and completed reuse, refusal
+  of corrupt outputs or missing cache entries, changed coordinates,
+  missing baseline rows, malformed units and unsuccessful trials.
+  `git diff --check` passed.
+- The entry 28 suite passed its initial 80/80. The Reviewer independently
+  confirmed 36 paired metrics including P90, 180 subgroup rows, costs,
+  examples, failures and plots. The PM repeated the full entry 25 CLI
+  without --trial-only. It returned reused=true and
+  `sha256sum -c ../m03-pre-replay.sha` confirmed an unchanged manifest.
+  Both plots agree with the tables. For future reruns compare recorded
+  code hashes manually or use a new output path after source changes.
+  Completed reuse records historical source hashes without enforcing
+  current source equality. The current hashes were verified in entry 28.
+- Next action is to obtain the Reviewer's expanded suite results and
+  final verdict. Only commit the reviewed implementation on approval.
