@@ -129,6 +129,31 @@ successful IDs. Open the printed `report.md` path for paired validation
 errors, coverage, compute, failures and example structures. The
 [M03 specification](docs/specs/M03.md) defines the frozen memberships and costs.
 
+## SelectedML predictor comparison
+
+M03b reuses the verified M01 data and the M02 input partitions. It needs
+neither a completed M03 run nor an xTB installation. From the repository root,
+run this offline after installing the locked environment.
+
+```bash
+uv run --locked --offline python -m src.active_learning.selectedml \
+  --demo-dir data/qm9_demo --pilot-dir data/m02 \
+  --raw-dir data/qm9_demo/raw --output data/m03b
+```
+
+Use the original raw directory if it differs. Choose an output path that
+does not exist. If interrupted, keep the partial directory for inspection
+and rerun with a fresh path. A complete run writes `manifest.json` last.
+Plan for one thread and a few GiB of memory.
+
+Open `data/m03b/report.md` to compare global and class-specific random
+forests and Tanimoto kernel ridge regressors. Each method gets the same
+200, 600 or 1,200 random training labels per start. Start 0 matches M03.
+The two additional starts reuse its 863 validation molecules. These runs
+measure sensitivity to training membership on one development split.
+See the [M03b protocol](docs/specs/M03b.md) for the pinned SelectedML
+rules, fallback, exclusions, hash evidence and interpretation.
+
 ## QM9 active-learning benchmark
 
 I compared four acquisition strategies on **119,452 curated QM9 molecules** across
