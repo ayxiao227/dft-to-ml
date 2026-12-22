@@ -180,6 +180,36 @@ A missing manifest indicates an incomplete plan. Always use a new output
 directory, including after interruption. Earlier benchmark scores below
 belong to a separate experiment.
 
+### Measure the first M04 acquisition round
+
+After preflight, use the original verified QM9 raw directory to run the
+[resource pilot](docs/specs/M04-execution.md). This is a separate,
+offline command. It runs only split 1001 and start 42 on one CPU thread.
+
+```bash
+uv run --locked --offline python -m src.active_learning.study_pilot \
+  --plan-dir data/m04-plan --demo-dir data/qm9_demo \
+  --raw-dir data/qm9_demo/raw --output data/m04-run
+```
+
+The pilot trains one committee on the same 200 starting labels for all
+four arms. It freezes their four 100-molecule batches before reading the
+new labels. Each arm then trains on its own 300 labels. No validation or
+final labels enter this run. Plan for several GiB of RAM and free disk,
+including the environment. The feature arrays alone take about 262 MiB.
+
+Repeat the same command with the same paths and environment to verify a
+completed run or resume after interruption. Keep the local phase files
+together. Incomplete stages can run again. Missing prerequisites,
+changed numerical settings and corrupt artifacts stop the pilot.
+The common model and its pool scores commit together. Recovery checks
+model file hashes without loading saved pickles.
+
+Read `data/m04-run/1001/42/complete/report.md` for query overlap,
+timings and rough storage and compute projections. The completion
+manifest is in the same directory. Review resource use and recovery
+before scaling. No further rounds or accuracy evaluations run here.
+
 ## QM9 active-learning benchmark
 
 I compared four acquisition strategies on **119,452 curated QM9 molecules** across

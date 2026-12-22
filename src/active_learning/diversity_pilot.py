@@ -187,12 +187,27 @@ def _sync_directory(path: Path) -> None:
         os.close(fd)
 
 
-def _publish(root: Path, artifacts: dict[str, bytes], dependency: str | None = None) -> str:
+def _publish(root: Path, artifacts: dict[str, bytes | Path], dependency: str | None = None,
+             *, version: str = PILOT_VERSION) -> str:
     """Publish a complete, hashed phase directory before its consumers proceed."""
     with TemporaryDirectory(prefix=f'.{root.name}.', dir=root.parent) as directory:
         stage = Path(directory) / root.name
-        hashes = {name: atomic_write(stage / name, content) for name, content in artifacts.items()}
-        digest = atomic_write(stage / 'manifest.json', _json({'version': PILOT_VERSION, 'dependency': dependency, 'files': hashes}))
+        started = perf_counter()
+        stage.mkdir()
+        hashes = {}
+        for name, content in artifacts.items():
+            if isinstance(content, Path):
+                # Move a newly built memmap without copying it into Python memory.
+                content.rename(stage / name)
+                with (stage / name).open('rb') as stream:
+                    os.fsync(stream.fileno())
+                hashes[name] = file_hash(stage / name)
+            else:
+                hashes[name] = atomic_write(stage / name, content)
+        manifest = {'version': version, 'dependency': dependency, 'files': hashes}
+        if version != PILOT_VERSION:
+            manifest['persistence_seconds'] = perf_counter() - started
+        digest = atomic_write(stage / 'manifest.json', _json(manifest))
         if root.exists():
             raise ValueError(f'Pilot phase already exists: {root.name}')
         stage.rename(root)
@@ -200,12 +215,13 @@ def _publish(root: Path, artifacts: dict[str, bytes], dependency: str | None = N
     return digest
 
 
-def _verify_phase(root: Path, files: set[str], dependency: str | None = None) -> str:
+def _verify_phase(root: Path, files: set[str], dependency: str | None = None,
+                  *, version: str = PILOT_VERSION) -> str:
     path = root / 'manifest.json'
     if not path.is_file():
         raise ValueError(f'Missing pilot phase manifest: {path}')
     manifest = json.loads(path.read_text())
-    if (not isinstance(manifest, dict) or manifest.get('version') != PILOT_VERSION or
+    if (not isinstance(manifest, dict) or manifest.get('version') != version or
             manifest.get('dependency') != dependency or not isinstance(manifest.get('files'), dict) or
             set(manifest['files']) != files):
         raise ValueError(f'Broken pilot phase manifest: {root.name}')
