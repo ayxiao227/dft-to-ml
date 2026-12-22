@@ -836,3 +836,21 @@ without Austin’s approval.
   protocol and summary. Implementer may now build the separately
   specified one-round development pilot. The preflight approval does
   not cover execution or final scoring.
+
+## 51 · M04 clean replay and pilot recovery
+
+- On `milestone/04-acquisition-study` after `8b41447`. A preliminary
+  audit harness rejected NumPy's installed package metadata during
+  import. After permitting the installed environment, the parent
+  command `bash m04_check_replay.sh` passed from the clean detached
+  `84d9a32` worktree. It checked all seven input fixture files with
+  network and archive access blocked. Memberships, protocol and
+  report matched byte-for-byte and the scientific digest is unchanged.
+- PM `PYTHONPATH=dft-to-ml OPENBLAS_NUM_THREADS=1 dft-to-ml/.venv/bin/python m04_reference_X.py`
+  in the workspace parent independently computed 26,533 input rows
+  (2,076 RF features, including 2,048 binary fingerprint columns).
+  No labels read. This audit file is separate from production.
+- Recovered partial staging helper edits after interruption. Implementer
+  and Reviewer resumed from the one-round specification. Next action
+  is to finish and test the CLI, then run the monitored pilot only for
+  split 1001, start 42. No other starts, validation or final data.
