@@ -1,7 +1,9 @@
 # DFT-to-ML project status
 
-**Active milestone** M03 · Compare predictors on fixed random labels
-**Branch** `milestone/03-predictor-comparison`
+**Active milestone** M04 · Lock a paired QM9 acquisition study
+**Branch** `milestone/04-acquisition-study`
+**M03b parent** `milestone/03b-selectedml` at `d893ae9ec4ba4f66e90f71ee3c85a8e7b2a307c3`
+**M03 parent** `milestone/03-predictor-comparison` at `5e70e9fd21ce741997b4c8a77d407bb6b847bce8`
 **M02 parent** `milestone/02-diversity-pilot` at `03c2f073b479143166859cabd157af2eeca18455`
 **M01 parent** `milestone/01-qm9-reproduction` at `66ef7ddfceba9425cf1ef88aadc5ff0c59adf0fa`
 **Base** `main` at `1b4ea68c2ef144e356738f51ecebce005e9d6c1a`
@@ -10,7 +12,8 @@
 Use the last entry for the next action. Each entry is recorded in the commit
 that adds it. Run `git log --oneline -- docs/project_status.md` for checkpoint
 IDs and `git status --short` for pending work. Only the project manager commits.
-Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
+Keep main unchanged. No M04 push, PR, merge, final scoring or publication
+without Austin’s approval.
 
 ## 01 · Project manager to Architect
 
@@ -701,3 +704,70 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
 - All 95 tests passed and no changes remain requested. Keep data outside
   Git. The incremental bundle requires M03. Next action is to wait for
   Austin's explicit direction. No new branch push or later milestone yet.
+
+## 41 · M03b remote verification and M04 design handoff
+
+- Austin authorized pushing M03b and starting M04. Pushed only
+  `refs/heads/milestone/03b-selectedml` with a non-forced Git push.
+  `git ls-remote --heads origin` confirmed the approved tip
+  `d893ae9ec4ba4f66e90f71ee3c85a8e7b2a307c3` and main at `1b4ea68`.
+  Temporary CLI login removed. No merge, PR or remote M04 branch.
+- Created local `milestone/04-acquisition-study` from that exact M03b
+  tip. Reviewed ROADMAP-M03.md section 4, existing M01 reservations,
+  M02 arms and historical study limitations. Architect is drafting
+  the protocol. Reviewer is preparing an independent input-only audit.
+  No new tests run yet. No labels required.
+- Next action is PM review of the specification before the Implementer
+  writes the study lock and input-only preflight. Keep all reserved IDs
+  sealed. No new studies scored or results published.
+
+## 42 · M04 independent population check
+
+- `milestone/04-acquisition-study` at `d893ae9`. Reviewer ran
+  `OPENBLAS_NUM_THREADS=1 dft-to-ml/.venv/bin/python -u m04_review_groups.py`
+  from the parent. Independently reconstructed all 13,404 group keys,
+  59,472 reserved IDs in 6,470 groups and 34,507 fresh development IDs
+  in 5,737 groups. Sorted fresh ID digest
+  `1d1cc10bd33aaa4873f735012c63ebf691bbd2f3e7e3bb2af969a161fe5d4635`.
+  Held-out panels share 648 molecules across all three. Do not treat
+  these as independent test sets.
+- PM isolated seven M01/M02 input files in a temporary fixture with
+  no raw archive, predictions, trial results or model checkpoints.
+  Membership checks found zero M01/M02 sample overlap or M02 reserved
+  IDs. Next action is spec approval and implementation of the planning
+  command followed by independent comparison. No scoring or verdict.
+
+## 43 · M04 Architect to Implementer
+
+- On `milestone/04-acquisition-study` at `d893ae9`, PM approved the
+  [M04 specification](specs/M04.md) before implementation. Architect
+  inspected the roadmap, prior specs, acquisition and checkpoint paths.
+  Read-only Python counts confirmed the fresh population and training
+  universes of 26,533 / 22,032 / 28,368. `git diff --check` clean.
+  The full reserved union is excluded from every development run. The
+  earlier 6,000 pilot IDs are removed to avoid reusing examined examples.
+- No production changes or tests yet. Next action is to implement the
+  approved offline study lock, document the command and add tests.
+  Subsequent training, scoring and release are outside this checkpoint.
+
+## 44 · M04 independent split and start reference
+
+- On `milestone/04-acquisition-study` at `d893ae9`, Reviewer ran
+  `dft-to-ml/.venv/bin/python m04_review_plan.py` in the parent directory.
+  All nine starts and three split counts independently reproduced the
+  protocol. Start pairs share 0–5 IDs. Of 34,507 eligible molecules,
+  27,650 share one of 878 topologies with the M02 pilot. The IDs are
+  fresh, but prior examples include related structures.
+- No unresolved input discrepancies. Next action is to compare the
+  real plan with this reference once the Implementer hands off the CLI.
+
+## 45 · M04 approved design checkpoint
+
+- On `milestone/04-acquisition-study` based on `d893ae9`, the Reviewer
+  confirmed the specification is ready. Inspected models, acquisition
+  and runner conventions, independent memberships and the trapezoid
+  and adoption rules. Execution must identify state by split, start and
+  arm because repeat indices are reused across splits.
+- `git diff --check` passed. Implementation review remains pending.
+  Next action is to run the input-only CLI against the isolated fixture
+  after code handoff. This checkpoint contains only design and status.
