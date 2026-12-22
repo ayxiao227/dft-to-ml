@@ -1,6 +1,6 @@
 # DFT-to-ML project status
 
-**Active milestone** M04 · Lock a paired QM9 acquisition study
+**Active milestone** M04 · First paired acquisition approved, stopped for resource review
 **Branch** `milestone/04-acquisition-study`
 **M03b parent** `milestone/03b-selectedml` at `d893ae9ec4ba4f66e90f71ee3c85a8e7b2a307c3`
 **M03 parent** `milestone/03-predictor-comparison` at `5e70e9fd21ce741997b4c8a77d407bb6b847bce8`
@@ -854,3 +854,127 @@ without Austin’s approval.
   and Reviewer resumed from the one-round specification. Next action
   is to finish and test the CLI, then run the monitored pilot only for
   split 1001, start 42. No other starts, validation or final data.
+
+## 52 · Resource pilot independent reference
+
+- At `79b9c8f` on `milestone/04-acquisition-study`, Reviewer recovered
+  the independent choice audit. From the workspace parent,
+  `OPENBLAS_NUM_THREADS=1 dft-to-ml/.venv/bin/python m04_reviewer_choices.py`
+  verified 26,333 pool IDs, an independent all-tied MaxMin fixture,
+  common bootstrap seeds and selection seeds 1862486290 / 1483709576
+  for A / C. Expected ordered A hash
+  `e706d43a121d3614bcaf28c69d8a98877f5407fd7b5098c808ab812421df393e`.
+  No open reference discrepancy. Next action is to run the CLI with
+  archive access monitored, then audit scores and choices before relying
+  on any measurements. Pilot implementation and review remain pending.
+
+## 53 · M04 feature preparation and selection review
+
+- On `milestone/04-acquisition-study` at `79b9c8f`, Implementer delivered
+  the draft pilot CLI. PM started `PYTHONPATH=. uv run --offline --locked python -u ../m04_prepare_matrix.py`
+  with the entry 46 thread limits. The helper calls the CLI's input
+  verifier and feature stage only, using the clean plan in ../m04-replay
+  and an explicit guard against label requests. The locked draw,
+  configuration and 26,533 training roles passed.
+- Reviewer identified insufficient exact-rule verification of A/C draws
+  and D ordering and distances before delivery. Returned the finding
+  to Implementer. No new labels accessed. Next action is to test the
+  strengthened checks before any batch is delivered. Test and CLI
+  findings are pending.
+
+## 54 · Resource pilot correction and guarded launch
+
+- At `79b9c8f` on `milestone/04-acquisition-study`, completed feature
+  staging with the target reader disabled. Exact matrix and fingerprint
+  comparison against the independent reference passed. Feature phase
+  digest `e30c423b74e7663c7edab84ca60ed6da24fb008a8f99568232234dcad7941c17`.
+- Reviewer detected a zero-based selection order versus one-based rank
+  mismatch after adding exact rule checks. Implementer fixed the index
+  and summary ordering. PM's tiny end-to-end and reuse test passed.
+  Reviewer `uv run --locked --offline python -m unittest discover -s tests -p 'test_m04_pilot_review.py' -v`
+  passed 2/2 including eligible but reordered A/C/D picks and valid ties.
+  Both corrections preceded real target delivery.
+- PM launched `PYTHONPATH=. uv run --locked --offline python -u ../m04_pilot_guard.py --plan-dir ../m04-replay --demo-dir ../m04-input-only/resumed --raw-dir ../raw --output ../m04-run`
+  with entry 46 thread limits. The wrapper invokes the study_pilot
+  module while checking each archive member against the independent
+  plan and sealed choices, logging requested IDs and converted gaps.
+  Next action is to verify the five fit records, 26,333 scores, exact
+  batches, recovery, costs and full suite with the Reviewer. No scaling.
+
+## 55 · M04 implementation and independent feature audit
+
+- On `milestone/04-acquisition-study` at `79b9c8f`, Implementer handed
+  over the CLI, README and five synthetic tests. With entry 46 limits,
+  `uv run --locked --offline python -m unittest discover -s tests -p 'test_al_study_pilot.py' -v`
+  passed 5/5 in 5.559 s. `git diff --check` passed. Cases include three
+  interrupted runs, no-op recovery, role isolation and corrupt models.
+- Reviewer independently verified all 26,533 graph pairs and binary
+  fingerprints, alignment, settings, lockfile and numerical sources with
+  `OPENBLAS_NUM_THREADS=1 dft-to-ml/.venv/bin/python -u m04_verify_pilot_review.py m04-run --fingerprints`
+  in the workspace parent. Supplementary discovery with
+  `-p 'test_*pilot*.py'` passed 13/13 in 10.821 s. No open finding.
+  Next action is to finish the guarded initial delivery, compare real
+  predictions and batches, then verify costs, replay and full discovery.
+
+## 56 · M04 independent first-round selection check
+
+- On `milestone/04-acquisition-study` at `79b9c8f`, PM ran
+  `dft-to-ml/.venv/bin/python -u m04_pm_predictions.py` in the workspace
+  parent with entry 46 thread limits after the initial 200 were sealed.
+  Using independently computed inputs, gap conversions, bootstrap draws
+  and five direct sklearn fits, the score checks in
+  `m04_check_choices_pm.py` found maximum discrepancies of 0.0 for both
+  means and sample SDs across 26,333 candidates on this Linux machine.
+- Reviewer independently verified full ranking, top 2,000 digest
+  `ed9dae329653201fd7b9d888df1bf208685bacefca579c958621e4c0d02d002c`,
+  seeds, all four ordered selections and RDKit Tanimoto distances.
+  387 unique selections. Pair counts BC 4, BD 4, CD 5, all A pairs 0.
+  Offline full discovery passed 105 tests in 185.925 s on the earlier
+  snapshot. The 13-test supplement includes revised cases. These
+  counts overlap. No unresolved selection finding. Next action is to
+  confirm delivery, all five fits, resource projections, unchanged reuse
+  and final-snapshot discovery. Stop after this pilot.
+
+## 57 · M04 first paired acquisition approved, resource hold
+
+- Reviewer verdict **APPROVED** for split 1001, start 42 through the
+  first batch only. On `milestone/04-acquisition-study`, implementation
+  `030f010e3ef21a9945e4595f342781559d2e7e94` follows the specification
+  at `8b41447` and recovery point `79b9c8f`. The guarded run at the
+  latter commit used uncommitted code. PM checked the executed source
+  hashes and the final reviewed test hashes against the approved files.
+  Feature preparation records its earlier draft of study_pilot.py.
+  Selection checks were corrected before any target delivery.
+- Final Reviewer command
+  `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run --locked --offline python -m unittest discover -s tests -v`
+  passed 109/109 in 169.319 s. In the workspace parent,
+  `OPENBLAS_NUM_THREADS=1 dft-to-ml/.venv/bin/python -u m04_verify_pilot_review.py m04-run`
+  verified dependency links, phase and model hashes, bootstrap histories,
+  training inputs and targets, all choices, counts and costs. No open
+  review findings. PM `dft-to-ml/.venv/bin/python m04_check_choices_pm.py`
+  confirmed exact committee and uncertainty vectors, every archive ID,
+  one Hartree-to-eV conversion and each arm's own 300 training labels.
+- The guarded CLI from entry 54 returned successfully. Each method
+  added 100 to the shared 200. Of 600 requests counted with the start
+  once, 587 were distinct. Five model bundles cover eight logical
+  checkpoints. PM `PYTHONPATH=. uv run --locked --offline python ../m04_replay_pilot_pm.py`
+  with the same thread limits verified all ten manifests unchanged in
+  11.646 s with featurization, label delivery, fitting, loading, prediction
+  and selection disabled. Completion SHA-256
+  `0ecde50053afc16c4731895d0f44756bbba4c91d439db45e22ea4e1176d96291`.
+- Timed components total 452.86 s including 251.06 s of archive scans.
+  Peak process RSS 618.9 MiB, phase files 326,781,871 bytes before the
+  summary. Independently checked projection for the whole study is
+  9.99 one-thread hours and 11.70 GiB. The 15.46 GiB free at completion
+  allows limited margin. Projection excludes verification, persistence
+  time, scoring and reporting. No cross-platform replay, validation or
+  final scoring. No inference about the best acquisition method.
+- Preserve `../m04-run/1001/42`, `../m04-replay` and the pinned input
+  paths. M04-evidence.zip backs up all phases privately, including
+  training labels and model bytes. The original runtime and absolute
+  raw paths are required for direct reuse. Audit helpers are local.
+  **Exact next action** is to review storage headroom, available run
+  time and recovery on the intended host with Austin. Then have the
+  Architect specify the extension for the remaining rounds before
+  implementation. Reuse this start and its immutable batches. No new
+  starts, scoring, push, merge or subsequent milestone at this stop.
