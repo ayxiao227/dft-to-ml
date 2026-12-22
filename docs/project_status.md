@@ -562,3 +562,142 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
   outputs remain local. See entry 29 for the source-version caveat.
 - Next action is to wait for Austin's explicit direction. No push, merge,
   PR, publication or M04 work authorized. Do not repeat M03 on resume.
+
+## 31 · M03b setup and Architect handoff
+
+- Austin authorized SelectedML on `milestone/03b-selectedml`. Verified
+  `git ls-remote origin 'refs/heads/milestone/03*'` and `git rev-parse HEAD`
+  agreed on `5e70e9fd21ce741997b4c8a77d407bb6b847bce8`. Created the local
+  branch at that M03 commit. Inspected M01–M03 specs, reports, tests,
+  partitions and comparison implementation. No earlier runs repeated.
+- Recovered the Architect task after interruption. Fetched b3rn4rdm/SelectedML
+  via `git fetch --depth=1` in a separate checkout. `git rev-parse HEAD`
+  verified `88455549f53809e733ec5ea98851c000cada3c1a`. The Reviewer is
+  preparing an independent input-only check. No M03b tests or verdict yet.
+- Next action is to review the Architect's specification before handing
+  code to the Implementer. Hold all commits until independent approval.
+
+## 32 · M03b input-only checks
+
+- Same local branch `milestone/03b-selectedml` at `5e70e9f`. From the
+  workspace parent, the Reviewer ran `dft-to-ml/.venv/bin/python m03b_reviewer_classes.py`
+  on the pinned authors' functions. Across 6,000 M02 graphs the ID to
+  integer class map hashed to
+  `9bb22ebb07c3a456a9ac72eff03f3827e0e8404bda25eee86670dd23b6295d10`.
+  Class counts were 2,396 / 2,070 / 1,534 and validation 276 / 294 / 293.
+- PM ran `dft-to-ml/.venv/bin/python m03b_pm_inputs.py`. Three starts
+  retain M03 validation, preserve disjoint groups and give 3,657 unique
+  permitted IDs. No labels used. No implementation findings yet.
+  Next action is to check the specification against the reference counts
+  and freeze the protocol before fitting.
+
+## 33 · M03b Architect to Implementer
+
+- On `milestone/03b-selectedml` at `5e70e9f`, PM approved [M03b](specs/M03b.md)
+  before implementation. The upstream URL and pin, rule precedence,
+  3,657-ID union and 31,068 forecasts check out. `git diff --check`
+  passed. Input-only reference counts show at least 48 training examples
+  per class. Test the predeclared below-five fallback on fixtures.
+- Lock training-mean centered KRR with ridge 0.01, shared validation,
+  three training starts and fixed M03 RF. No xTB or GNN. No test verdict
+  yet. Next action is to implement the four methods, offline checks and
+  report, then run the protocol on saved inputs and review independently.
+
+## 34 · M03b upstream parity and label boundary
+
+- Same branch `milestone/03b-selectedml` at `5e70e9f`. The Reviewer checked
+  the production rule function against all 6,000 reference classes.
+  Zero mismatches. From the parent directory,
+  `dft-to-ml/.venv/bin/python m03b_reviewer_metrics.py` confirmed the
+  three starts, reservations and 276 / 294 / 293 validation counts.
+  Validation has 4 F-containing and 165 N-rich unsaturated molecules.
+- PM ran `dft-to-ml/.venv/bin/python -u m03b_pm_targets.py` to verify
+  the archive hash and check 1,594 additional development targets,
+  retaining 2,063 previously verified values. Independent reference
+  fits are running via `PYTHONPATH=dft-to-ml dft-to-ml/.venv/bin/python m03b_pm_fits.py R`
+  for R = 0, 1, 2 with one thread each. They use RDKit pairwise
+  similarities, sklearn KernelRidge and independent RF construction.
+  Next action is to run the approved offline CLI after implementation,
+  compare all forecasts and finish adversarial review. No verdict yet.
+
+## 35 · M03b real comparison handoff
+
+- At `5e70e9f` on `milestone/03b-selectedml`, the Implementer delivered
+  the CLI, rules, models and reporting. README and offline tests are
+  still in progress. No commits yet. PM captured `sha256sum src/active_learning/selectedml*.py`
+  and started the run using the saved M01 and M02 artifacts.
+- Command from the repository root
+  `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run --locked --offline python -m src.active_learning.selectedml --demo-dir ../resumed --pilot-dir ../m02 --raw-dir ../raw --output ../m03b`.
+  Results pending. Next action is to verify predictions with the
+  independent fits, then obtain the full test and review verdict.
+
+## 36 · M03b Reviewer fixture handoff
+
+- On `milestone/03b-selectedml` at `5e70e9f`, the Reviewer added
+  `tests/test_m03b_review.py`. With entry 35 thread settings,
+  `uv run --locked --offline python -m unittest discover -s tests -p 'test_m03b_review.py' -v`
+  passed 3/3. Checks included charged aromatic precedence, N tags,
+  fallback at zero and four examples, specialist fitting at five and
+  training boundary perturbations.
+- No open findings yet. Real run has frozen IDs and assignments. Next
+  action is to finish targeted tests and send the complete diff to the
+  Reviewer for suite and independent metric checks. Approval pending.
+
+## 37 · M03b implementation to independent review
+
+- At `5e70e9f` on `milestone/03b-selectedml`, README, the four
+  SelectedML modules and tests are ready for review. With entry 35
+  thread limits, `uv run --locked --offline python -m unittest discover -s tests -p 'test_al_selectedml.py' -v`
+  passed 9/9. `git diff --check` and `sha256sum -c ../m03b-sources.sha`
+  passed. Independent refits finished for all starts, including checks
+  against the prior global RF forecasts. No open implementation findings.
+- Next action is to compare the completed CLI outputs with independent
+  predictions and obtain the Reviewer's suite, metric audit and verdict.
+  Keep the implementation uncommitted until approval.
+
+## 38 · M03b full suite and feature verification
+
+- On `milestone/03b-selectedml` at `5e70e9f`, the Reviewer ran
+  `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run --locked --offline python -m unittest discover -s tests -v`.
+  All 95 tests passed in 183.034 seconds. `sha256sum -c ../m03b-review-before.sha`
+  confirmed unchanged production and test files. No additional tests pending.
+- PM ran `PYTHONPATH=dft-to-ml dft-to-ml/.venv/bin/python m03b_pm_matrix.py`
+  from the workspace parent and reproduced both saved feature digests
+  (3,657 rows by 2,076 RF columns and 2,048 KRR bits).
+- Next action is to check the entry 35 completion manifest and compare
+  the full outputs to `m03b_verify.py m03b` and the independent Reviewer
+  audit before a verdict. No open code changes requested.
+
+## 39 · M03b independent approval
+
+- Verdict **APPROVED** for `milestone/03b-selectedml` based on
+  `5e70e9fd21ce741997b4c8a77d407bb6b847bce8`. The real command in
+  entry 35 completed in 405.92 seconds through the tables with peak
+  process RSS 456.5 MiB. Other work ran concurrently. Timings are local.
+- From the workspace parent, `python m03b_verify.py m03b` verified
+  31,068 predictions against independent fits. Maximum differences were
+  0 for RF and below 1e-14 eV for KRR. Prediction CSV SHA-256
+  `15d077f483249c2d0dac9453733dde6ac049abe602cb63b850ac8b35d3af4ea9`.
+  Reviewer ran `OPENBLAS_NUM_THREADS=1 dft-to-ml/.venv/bin/python -u m03b_reviewer_metrics.py m03b`
+  and checked memberships, every score, all 36 overall and 252 group
+  rows, 72 fits, provenance and report. No unresolved findings.
+- Across three overlapping starts, mean SML minus global MAE in eV at
+  200 / 600 / 1,200 labels was −0.11378 / −0.09160 / −0.06941 for KRR
+  and −0.01884 / +0.03310 / −0.00429 for RF. KRR improved in 9/9.
+  These are descriptive development results on one validation set.
+  Global RF remains the default. No final evaluation, new DFT, xTB,
+  GNN, selector change or cross-platform claim.
+- Next action is to record the approved commits and package the bundle,
+  private report and run evidence. No push, merge, PR or later milestone.
+
+## 40 · M03b stopping point
+
+- On `milestone/03b-selectedml`, approved spec
+  `8369a1645e16143d07ff86020c79d829d835359e` and implementation
+  `a8df1493e6984afd94197723856782fc66bd644c`. This status commit records
+  all handoffs together because Austin required approval before committing.
+  The run manifest records the M03 base plus uncommitted source hashes.
+  Verify the same hashes against the approved tree when auditing the run.
+- All 95 tests passed and no changes remain requested. Keep data outside
+  Git. The incremental bundle requires M03. Next action is to wait for
+  Austin's explicit direction. No new branch push or later milestone yet.
