@@ -57,9 +57,18 @@ blocks, B3LYP and GD3BJ by default. A common explicit basis is used across molec
 geometry and frequency use the same basis. Review charge, spin, conformer and basis choices before expensive
 runs. This CLI is for the small-molecule dataset, not a general metal-complex workflow.
 
-## HPC compatibility
+## HPC Compatibility
 
-I adapted the Gaussian workflow to run on the Great Lakes HPC cluster.
+The workflow was developed and tested on the University of
+Michigan's Great Lakes high-performance computing (HPC) cluster.
+
+The automation is designed to support Gaussian 16 calculations
+in a SLURM-managed computing environment, reducing the manual
+overhead associated with preparing, submitting, and monitoring
+computational chemistry jobs.
+
+Deployment on other HPC systems may require modifications to
+scheduler directives, software paths, and resource allocations.
 
 ## Validate labels and create descriptors
 
