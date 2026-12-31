@@ -8,7 +8,7 @@ for each experiment.
 
 - [Install and test](#install-and-test)
 - [Generate Gaussian inputs](#generate-inputs)
-- [Run on a cluster](#hpc-transfer-and-execution)
+- [HPC compatibility](#hpc-compatibility)
 - [Parse logs and build descriptors](#validate-labels-and-create-descriptors)
 - [Train and evaluate](#evaluate)
 - [Calculation acceptance and provenance](#organic-dataset-integrity-updated-contract)
@@ -57,23 +57,9 @@ blocks, B3LYP and GD3BJ by default. A common explicit basis is used across molec
 geometry and frequency use the same basis. Review charge, spin, conformer and basis choices before expensive
 runs. This CLI is for the small-molecule dataset, not a general metal-complex workflow.
 
-## HPC transfer and execution
+## HPC compatibility
 
-Transfer GJF files to `/home/<user>/<remote-folder>/gjf_files/<ID>/`, where defaults
-are `xaustin` and `dft_ml`; override with `--user` and `--remote-folder`.
-Submit each generated script with `sbatch`. The script defaults are Great Lakes
-specific (account `nszym1`, Gaussian module and scratch root); customize the
-`create_txt_file` configuration for another cluster.
-
-All generation modes now use the same remote layout. The old per-molecule AX_DFT
-layout and interactive menu are replaced; do not combine old scripts with new inputs.
-
-Scripts allocate matching CPU counts and two GB of memory overhead above Gaussian.
-Outputs, including binary checkpoints, go to `log_files/<ID>/<SLURM_JOB_ID>/`.
-Scratch is deleted only after successful execution and transfer. If a job fails,
-inspect its retained scratch path. Do not automatically resubmit without checking
-outputs. Multiple reruns of one molecule require explicitly selecting the intended
-run before parsing.
+I adapted the Gaussian workflow to run on the Great Lakes HPC cluster.
 
 ## Validate labels and create descriptors
 
