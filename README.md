@@ -1,17 +1,74 @@
 # DFT-to-ML
 
-Molecular-property prediction and active learning with DFT, RDKit, and Python.
+**How much can chemical structure tell us about a molecule’s HOMO–LUMO gap when only a few hundred DFT calculations are available for training?**
 
-I started this project to learn how to connect computational chemistry with machine
-learning. It takes molecules from structure to Gaussian calculations, turns the
-outputs into a dataset, and compares models that predict the orbital gap. I also
-built a retrospective active-learning benchmark to investigate whether
-choosing which molecules to label next improves prediction accuracy at a fixed
-training-data budget.
+My work with ruthenium catalysts made me curious about how ligand modifications affect electronic structure. Waiting for DFT calculations also made me wonder which trends a model could learn from molecular structure alone. I started this independent project with small organic molecules from QM9 so I could compare learning methods using the same SMILES-derived inputs and reference data.
 
-[Quick start](#quick-start) · [Workflows](docs/workflows.md) · [Active learning](docs/active_learning.md)
+[Quick start](#quick-start) · [Active-learning results](results/qm9_active_learning/README.md) · [Gaussian workflow](docs/workflows.md#generate-inputs)
+
+## Does chemical classification improve prediction?
+
+**Training separate models by chemical class reduced kernel ridge regression error by 15.5–21.1% across three training budgets.** Random forests showed no consistent benefit from the same partition.
+
+I adapted the chemical classification rules from [Mazouin, Schöpfer and von Lilienfeld (2022)](https://doi.org/10.1039/D2MA00742H) to compare one global model with models trained on subsets defined by features such as saturation, aromaticity and carbonyl groups. Both kernel ridge approaches used Tanimoto similarity between Morgan fingerprints and the same total number of labeled molecules.
+
+| Training molecules | Global MAE (eV) | Class-specific MAE (eV) | Error reduction |
+|---:|---:|---:|---:|
+| 200 | 0.5388 | 0.4250 | 21.1% |
+| 600 | 0.4814 | 0.3898 | 19.0% |
+| 1,200 | 0.4491 | 0.3797 | 15.5% |
+
+Each row averages mean absolute error (MAE) over three overlapping random training starts on **one development validation set** of 863 molecules from 336 chemical groups. The target is the QM9 DFT orbital gap, distinct from an experimental optical gap.
+
+**Why might this help?** For a molecule with little similarity to the training set, the centered kernel model predicts a value near its training mean. Fitting by class changes both that mean and which molecules can influence the prediction. A follow-up experiment could vary these two choices separately.
+
+[SelectedML protocol](https://github.com/ayxiao227/dft-to-ml/blob/milestone/03b-selectedml/docs/specs/M03b.md) · [Run the comparison](https://github.com/ayxiao227/dft-to-ml/tree/milestone/03b-selectedml#selectedml-predictor-comparison)
+
+## QM9 active-learning benchmark
+
+In a separate experiment, I compared four acquisition strategies on **119,452 curated QM9 molecules** across
+**five repeats and 220 checkpoints**, growing each training set from 200 to 1,200
+labels. The benchmark uses input molecular graphs and separate chemical-group
+validation and final-test holdouts.
+
+At 1,200 training labels, final-test MAE was:
+
+| Acquisition | RF committee MAE (eV) | Paired wins vs. random |
+|---|---:|---:|
+| Random | 0.351 ± 0.019 | — |
+| Diversity | 0.352 ± 0.007 | 2/5 |
+| Uncertainty | 0.404 ± 0.027 | 0/5 |
+| Uncertainty + diversity | 0.345 ± 0.006 | 2/5 |
+
+Values are mean ± sample SD across repeats. The hybrid reduced mean MAE by
+**14.7% relative to uncertainty-only sampling**, but its small endpoint advantage
+over random was inconsistent and did not extend to the committee's average
+performance across the full learning curve. These results do not establish a
+consistent active-learning advantage.
+
+[Results, learning curves, and limitations](results/qm9_active_learning/README.md)
+include paired comparisons and downloadable summary tables. This retrospective
+experiment revealed existing QM9 labels after selection; it did not run new
+Gaussian calculations or measure DFT cost savings. Full run artifacts stay outside
+the repository.
+
+## Can a lower-cost quantum calculation help?
+
+I compared direct prediction with **Δ-learning**, where a random forest learns the difference between GFN2-xTB and DFT orbital gaps. At 1,200 training labels, the learned correction improved on a constant offset, but the direct random forest gave the lowest error of the three approaches.
+
+Each xTB calculation used a single unoptimized RDKit conformer. Because the QM9 reference uses an optimized geometry, the correction can reflect differences in geometry as well as electronic structure method.
+
+[Predictor comparison protocol](https://github.com/ayxiao227/dft-to-ml/blob/milestone/03-predictor-comparison/docs/specs/M03.md) · [Code and run instructions](https://github.com/ayxiao227/dft-to-ml/tree/milestone/03-predictor-comparison)
+
+## Project scope and contributions
+
+I wrote the Python automation for the Gaussian workflow and directed the machine learning experiments. AI coding tools generated the ML implementation under my direction.
+
+The next question I want to investigate is how much explicit 3D geometry adds to connectivity-based predictions, especially for transition-metal complexes with different ligand arrangements. The studies above cover small organic molecules. Predicting ruthenium catalyst behavior remains a longer-term goal.
 
 ## What it does
+
+The main branch includes the following workflows. The SelectedML and xTB experiments live on the milestone branches linked above.
 
 - **Prepare calculations:** generate molecular geometries, Gaussian inputs, and
   SLURM scripts from SMILES or molecule names.
@@ -50,46 +107,7 @@ or the [Gaussian workflow](docs/workflows.md#generate-inputs). Gaussian calculat
 require Gaussian 16; the supplied submission scripts target Michigan’s Great Lakes
 cluster and need adjustment for other clusters.
 
-## QM9 active-learning benchmark
-
-I compared four acquisition strategies on **119,452 curated QM9 molecules** across
-**five repeats and 220 checkpoints**, growing each training set from 200 to 1,200
-labels. The benchmark uses input molecular graphs and separate chemical-group
-validation and final-test holdouts.
-
-At 1,200 training labels, final-test MAE was:
-
-| Acquisition | RF committee MAE (eV) | Paired wins vs. random |
-|---|---:|---:|
-| Random | 0.351 ± 0.019 | — |
-| Diversity | 0.352 ± 0.007 | 2/5 |
-| Uncertainty | 0.404 ± 0.027 | 0/5 |
-| Uncertainty + diversity | 0.345 ± 0.006 | 2/5 |
-
-Values are mean ± sample SD across repeats. The hybrid reduced mean MAE by
-**14.7% relative to uncertainty-only sampling**, but its small endpoint advantage
-over random was inconsistent and did not extend to the committee's average
-performance across the full learning curve. These results do not establish a
-consistent active-learning advantage.
-
-[Results, learning curves, and limitations](results/qm9_active_learning/README.md)
-include paired comparisons and downloadable summary tables. This retrospective
-experiment revealed existing QM9 labels after selection; it did not run new
-Gaussian calculations or measure DFT cost savings. Full run artifacts stay outside
-the repository.
-
-## Where the project stands
-
-The repository includes dataset preparation, baseline modeling, and retrospective
-and prospective active-learning workflows. The active-learning models use input
-molecular graphs, with validation and final-test molecules kept separate from
-acquisition.
-
-[Earlier plots](results/historical/README.md) are exploratory work. Their original datasets
-and calculation logs are not included, so they are not a reproducible benchmark of
-the current code. The synthetic demo checks the software; it does not establish
-that active learning beats random sampling or saves DFT time. The target throughout
-is a **DFT orbital gap**, not an experimental optical gap.
+[Earlier plots](results/historical/README.md) are exploratory. Their original datasets and calculation logs are unavailable for reproduction.
 
 ## Further reading
 
