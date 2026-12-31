@@ -68,6 +68,13 @@ def predict(bundle, features, ids, chunk_size=4096):
     return output
 
 
+def member_predictions(bundle: dict, features, ident: str) -> list[float]:
+    """Return the individual committee predictions for one unlabeled molecule."""
+    x = features.rows([ident])
+    with threadpool_limits(limits=bundle['metadata'].get('threads', 1)):
+        return [float(model.predict(x)[0]) for model in bundle['committee']]
+
+
 def serialize(bundle):
     return pickle.dumps(bundle,protocol=5)
 

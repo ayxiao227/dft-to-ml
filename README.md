@@ -4,9 +4,11 @@
 
 My work with ruthenium catalysts made me curious about how ligand modifications affect electronic structure. Waiting for DFT calculations also made me wonder which trends a model could learn from molecular structure alone. I started this independent project with small organic molecules from QM9 so I could compare learning methods using the same SMILES-derived inputs and reference data.
 
-[Quick start](#quick-start) · [Active-learning results](results/qm9_active_learning/README.md) · [Gaussian workflow](docs/workflows.md#generate-inputs)
+[Quick start](#quick-start) · [Results](results/README.md) · [Reproduce comparisons](docs/comparisons.md) · [Active-learning results](results/qm9_active_learning/README.md) · [Gaussian workflow](docs/workflows.md#generate-inputs)
 
 ## Does chemical classification improve prediction?
+
+![Global and class-specific kernel ridge validation errors at three training budgets](results/selected_ml/overview.svg)
 
 **Training separate models by chemical class reduced kernel ridge regression error by 15.5–21.1% across three training budgets.** Random forests showed no consistent benefit from the same partition.
 
@@ -22,7 +24,7 @@ Each row averages mean absolute error (MAE) over three overlapping random traini
 
 **Why might this help?** For a molecule with little similarity to the training set, the centered kernel model predicts a value near its training mean. Fitting by class changes both that mean and which molecules can influence the prediction. A follow-up experiment could vary these two choices separately.
 
-[SelectedML protocol](https://github.com/ayxiao227/dft-to-ml/blob/milestone/03b-selectedml/docs/specs/M03b.md) · [Run the comparison](https://github.com/ayxiao227/dft-to-ml/tree/milestone/03b-selectedml#selectedml-predictor-comparison)
+[Results and interpretation](results/selected_ml/README.md) · [SelectedML protocol](docs/specs/M03b.md) · [Run the comparison](docs/comparisons.md#selectedml-predictor-comparison)
 
 ## QM9 active-learning benchmark
 
@@ -30,6 +32,8 @@ In a separate experiment, I compared four acquisition strategies on **119,452 cu
 **five repeats and 220 checkpoints**, growing each training set from 200 to 1,200
 labels. The benchmark uses input molecular graphs and separate chemical-group
 validation and final-test holdouts.
+
+![Final-test learning curves for four acquisition strategies](results/qm9_active_learning/overview.svg)
 
 At 1,200 training labels, final-test MAE was:
 
@@ -56,9 +60,11 @@ the repository.
 
 I compared direct prediction with **Δ-learning**, where a random forest learns the difference between GFN2-xTB and DFT orbital gaps. At 1,200 training labels, the learned correction improved on a constant offset, but the direct random forest gave the lowest error of the three approaches.
 
+![Validation errors for direct random forests and three xTB approaches](results/predictor_comparison/overview.svg)
+
 Each xTB calculation used a single unoptimized RDKit conformer. Because the QM9 reference uses an optimized geometry, the correction can reflect differences in geometry as well as electronic structure method.
 
-[Predictor comparison protocol](https://github.com/ayxiao227/dft-to-ml/blob/milestone/03-predictor-comparison/docs/specs/M03.md) · [Code and run instructions](https://github.com/ayxiao227/dft-to-ml/tree/milestone/03-predictor-comparison)
+[Results and interpretation](results/predictor_comparison/README.md) · [Protocol](docs/specs/M03.md) · [Run the comparison](docs/comparisons.md#qm9-predictor-comparison)
 
 ## Project scope and contributions
 
@@ -68,7 +74,7 @@ The next question I want to investigate is how much explicit 3D geometry adds to
 
 ## What it does
 
-The main branch includes the following workflows. The SelectedML and xTB experiments live on the milestone branches linked above.
+The [comparison guide](docs/comparisons.md) walks through QM9 preparation, the pilot split, xTB and SelectedML.
 
 - **Prepare calculations:** generate molecular geometries, Gaussian inputs, and
   SLURM scripts from SMILES or molecule names.

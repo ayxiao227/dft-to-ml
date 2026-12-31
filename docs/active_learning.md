@@ -133,6 +133,7 @@ cleanly; a partial last batch is valid.
 | diversity | Greedy largest minimum binary Tanimoto distance to current labeled set plus already selected batch; ties ascending source ID |
 | uncertainty | Decreasing committee sample SD; ties ascending ID |
 | uncertainty_diversity | Top L uncertain, L=min(N,max(b,min(20b,shortlist_cap))), then the same labeled-reference MaxMin |
+| uncertainty_random | Opt-in uniform draw without replacement from the same ordered top L using the `shortlist_random` seed |
 
 `shortlist_cap` defaults to 5000 and cannot be smaller than configured batch.
 Full-pool selection is default. Optional `candidate_cap` uses seeded hash-ID
@@ -141,6 +142,10 @@ strategy pools/subsets naturally differ. MaxMin retains an O(N) minimum-distance
 vector and reads lazy fingerprint chunks without N×N or N×training matrices.
 Runtime grows with reference/pool size. Nonfinite predictions fail before reservation;
 equal/zero disagreement records a warning and keeps deterministic ties.
+The shortlist strategies save its length and ordered hash. The opt-in
+`uncertainty_random` arm also saves its draw seed. Use the
+[dedicated diversity pilot](../README.md#qm9-diversity-pilot) to commit all four
+matched decisions before revealing their batches.
 
 ## CLI and manual Gaussian boundary
 
@@ -153,6 +158,7 @@ uv run python -m src.active_learning run data/experiment --stop-after 1
 uv run python -m src.active_learning run data/experiment
 uv run python -m src.active_learning finalize data/experiment
 uv run python -m src.active_learning report data/experiment
+uv run python -m src.active_learning report data/experiment --evaluator committee
 ```
 
 `run` is retrospective only. For prospective experiments, round 0 already reserves
@@ -249,6 +255,10 @@ Reports render saved artifacts only: learning/paired differences versus labels,
 attempts and complete measured allocated CPU-hours, parity/residual/error distributions,
 binned uncertainty and selective error, selected chemistry/diversity, input subgroups,
 worst molecule depictions and full-SMILES tables, attrition/failure/retry/cost coverage.
+The error plots, worst predictions, subgroup summaries and paired plot use the
+diagnostic evaluator selected by `--evaluator`. The default is `rf`. The other
+saved evaluators are `mean`, `ridge` and `committee`. Disagreement plots use
+committee predictions and committee sample SD.
 Individual repeats and mean ± sample SD describe seeded-run variability conditional
 on this cohort/split; shared molecules/repeats/rounds are not independent datasets.
 Duplicate matched budgets use the latest checkpoint within a repeat. No significance
