@@ -18,7 +18,7 @@ for each experiment.
 
 ## Install and test
 
-Python 3.12+ and `uv` are required. Gaussian 16 and SLURM are only needed on the HPC host.
+Use a Git clone, Python 3.12 and `uv` on Linux (WSL on Windows). Gaussian 16 and SLURM are only needed on the HPC host.
 
 ```bash
 uv sync --locked
@@ -62,10 +62,27 @@ blocks, B3LYP and GD3BJ by default. A common explicit basis is used across molec
 geometry and frequency use the same basis. Review charge, spin, conformer and basis choices before expensive
 runs. This CLI is for the small-molecule dataset, not a general metal-complex workflow.
 
+### Recover interrupted generation
+
+Resume only with the original batch settings and one writer. Existing SLURM
+scripts can retain old remote paths even when resume succeeds. If `--remote-folder`
+or `--user` changes, **use a fresh batch ID**. Inspect input and output paths before
+submission. Resume checks input hashes and replaces the manifest atomically,
+but only recreates missing scripts.
+
+```bash
+uv run python main.py --csv molecules.csv --id batch01 --sample 100 --seed 42 --resume
+```
+
+PubChem caches queries in `data/pubchem_cache`. Transient failures trigger bounded
+retries with exponential delays. Check `failures.jsonl` for terminal failures.
+
 ## HPC Compatibility
 
 The workflow was developed and tested on the University of
 Michigan's Great Lakes high-performance computing (HPC) cluster.
+That history does not certify the current scripts on a live cluster. Review
+scheduler directives, software paths and resource limits for your site.
 
 The generator prepares Gaussian 16 inputs and SLURM scripts. You transfer
 the files, submit jobs and monitor them on the cluster. The following steps
@@ -116,10 +133,13 @@ feature path; see [active learning](active_learning.md). Do not mix protocols.
 
 ## Evaluate
 
-For a frozen final test, skip the two exploratory commands here and go
-directly to [fixed evaluation](#resume-acquisition-and-fixed-evaluation).
-Both examples require at least ten complete, usable molecules after filtering.
-If fewer survive, prepare a larger batch before continuing.
+Choose a path before inspecting performance. For final claims, go straight
+to [frozen evaluation](#frozen-evaluation). If too few usable rows survive,
+generate a larger batch.
+
+### Exploratory evaluation
+
+These examples need at least ten complete usable molecules after filtering.
 
 ```bash
 uv run python -m src.ml_analysis data/features.csv --name batch01 --feature-set conj --trees 200 --jobs 1
@@ -138,6 +158,34 @@ not performance on new scaffolds. Feature development based on held-out residual
 makes that holdout part of development. Freeze an untouched final test set before
 making final performance claims. CV summaries are descriptive, not independent
 confirmation after model/feature selection.
+
+<a id="resume-acquisition-and-fixed-evaluation"></a>
+
+### Frozen evaluation
+
+Split before development. Check that the split leaves at least ten usable
+**development** rows for five-fold cross-validation and at least two complete
+**final** rows for the final evaluator.
+
+```bash
+uv run python -m src.splits data/features.csv data/frozen_batch01
+uv run python -m src.ml_analysis data/frozen_batch01/development.csv --name development --cv
+```
+
+The split command never overwrites an existing split directory. By default it groups
+ring molecules by Murcko scaffold and acyclic molecules by generic whole-molecule
+topology; this is a documented heuristic, not a chemical-similarity guarantee.
+`--random` requests a random split instead. Develop only on `development.csv`; keep
+`final_test.csv` untouched. The `--cv` command uses only development folds. Once the random forest settings are fixed, evaluate once.
+
+```bash
+uv run python -m src.final_evaluate data/frozen_batch01/development.csv data/frozen_batch01/final_test.csv results/final_batch01 --features conj --trees 200
+```
+
+It fits on all development rows, checks for molecular overlap and protocol
+consistency, and writes predictions and scores to a new directory. Keep these
+scores out of feature and hyperparameter selection. A fresh split cannot undo
+prior inspection. Ridge tuning fits scaling within each inner validation fold.
 
 ## Architecture and follow-up
 
@@ -185,41 +233,16 @@ protocol ID. The earlier legacy-name convenience does not waive this requirement
 when a mixed-protocol export is refused. Keep each experiment's logs in its own
 folder. No historical training dataset has been retroactively certified.
 
-### Resume, acquisition and fixed evaluation
-
-```bash
-# Optional recovery of interrupted input generation, before running jobs
-uv run python main.py --csv molecules.csv --id batch01 --sample 100 --seed 42 --resume
-
-# Freeze the split before inspecting model performance
-uv run python -m src.splits data/features.csv data/frozen_batch01
-uv run python -m src.ml_analysis data/frozen_batch01/development.csv --name development --cv
-
-# Optional historical audit, only if both label files exist
-uv run python -m src.audit_labels old_labels.csv rebuilt_labels.csv label_changes.csv
-```
-
-Resume requires the same settings, validates existing input hashes, and uses atomic
-manifest replacement. Use one writer per experiment. PubChem queries are cached in
-`data/pubchem_cache`; transient failures use bounded exponential retries and terminal
-failures enter `failures.jsonl`. Acquisitions stop visibly after exhausted retries.
-
-The split command never overwrites an existing split directory. By default it groups
-ring molecules by Murcko scaffold and acyclic molecules by generic whole-molecule
-topology; this is a documented heuristic, not a chemical-similarity guarantee.
-`--random` requests a random split instead. Develop only on `development.csv`; keep
-`final_test.csv` untouched. The `--cv` command uses only development folds. For a frozen random-forest
-choice, run `uv run python -m src.final_evaluate data/frozen_batch01/development.csv
-data/frozen_batch01/final_test.csv results/final_batch01 --features conj --trees 200`
-on one line. It fits on all development rows, refuses molecule/protocol overlap
-errors and existing output directories, and reports the final scores. Do not use
-those scores to choose features or hyperparameters. A fresh split cannot undo prior
-inspection of the dataset. Ridge hyperparameter tuning now fits scaling inside each
-inner validation fold.
-
-Offline tests also run in GitHub Actions. CI does not execute Gaussian or SLURM.
+For a historical audit only, if both label files exist, run
+`uv run python -m src.audit_labels old_labels.csv rebuilt_labels.csv label_changes.csv`.
+Offline CI tests do not execute Gaussian or SLURM.
 
 ## Separate QM9 benchmark
+
+This optimized-structure baseline is independent of the
+[chemical grouping experiment](comparisons.md#quick-start). Only `src.qm9 prepare`
+uses all accepted records when you omit `--sample`. The `src.datasets qm9 prepare`
+wrapper below defaults to 5,000.
 
 `src/qm9.py` uses the original published **133,885-molecule QM9** XYZ archive.
 No Gaussian installation, cluster account or private calculation logs are needed.
@@ -230,7 +253,7 @@ separate protocol from our generated Gaussian jobs. Do not pool their training r
 # Download original archive and exclusion list; verify Figshare MD5 checksums.
 uv run python -m src.qm9 download data/qm9/raw
 
-# Start with a reproducible random sample. Omit --sample for all accepted records.
+# Start with a reproducible random sample.
 uv run python -m src.qm9 prepare data/qm9/raw/dsgdb9nsd.xyz.tar.bz2 data/qm9/raw/uncharacterized.txt data/qm9/prepared --sample 5000 --seed 42
 
 # Freeze final test molecules before model development.
@@ -332,16 +355,8 @@ download those large collections. The downloader subcommand remains QM9-specific
 See [implementation and reproduction guide](active_learning.md) and
 [archived acceptance checks](archive/active_learning_acceptance.md).
 
-```bash
-# Offline bounded acceptance; choose a new output directory.
-uv run python -m src.active_learning.smoke --output data/al_smoke
-uv run python -m src.active_learning --help
-# Optional retrospective run. Configure the QM9 research template as config.json first.
-uv run python -m src.active_learning init config.json data/experiment
-uv run python -m src.active_learning run data/experiment
-uv run python -m src.active_learning finalize data/experiment
-uv run python -m src.active_learning report data/experiment
-```
+Choose [retrospective QM9](active_learning.md#retrospective-qm9) or
+[prospective Gaussian](active_learning.md#prospective-gaussian).
 
 The new package adds strict config/provenance, original-input QM9 adaptation, frozen
 four-way random/group partitions, isolated oracles, four paired acquisition strategies,
