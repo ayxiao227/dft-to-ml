@@ -153,6 +153,11 @@ acquisition refusal. Intermediate full regression: **39 tests passed in 17.657s*
 
 ## Gate 8 — end-to-end delivery: PASS (local); real-data pilot UNRUN
 
+> The conditional pilot was unrun at release. A later, separate
+> [M01 review](project_status.md#10--m01-final-review-and-approval) verified
+> the 2,000-molecule QM9 example. Local tests and retrospective QM9 runs
+> do not validate live Gaussian or SLURM execution.
+
 Final commands, from the repository root:
 
 ```bash

@@ -8,7 +8,7 @@ The software does not assume an advantage over random sampling. See
 
 ## Local installation and bounded acceptance
 
-Use Python >=3.12 in the locked environment:
+Use a Git clone on Linux (WSL on Windows), Python 3.12 and uv. Run from the root.
 
 ```bash
 uv sync --locked
@@ -19,13 +19,242 @@ uv run python -m src.active_learning.smoke --output data/al_smoke
 
 The last command requires a new output directory. It creates **synthetic** graph
 labels locally: 128 molecules, repeat seeds 42/43, initial 16, batch 8, two acquisition
-rounds, committee 3×8 trees, downstream RF 8 trees, one CPU, both random/group splits.
+rounds, committee 3×8 trees, downstream random forest (RF) with 8 trees, one CPU, both random/group splits.
 It also compares paused/resumed execution and exercises prospective preparation,
 accepted/failed synthetic logs and an explicit retry. It never downloads data or
 runs Gaussian/SLURM/SSH. Outputs include expanded configs, SQLite, immutable model
 checkpoints, per-ID predictions, acceptance JSON, and Markdown reports with PNG/SVG
 figures and CSV tables. Models/datasets/generated reports must not be committed.
 A tiny synthetic experiment demonstrates workflow correctness, not scientific gain.
+
+Open the printed `report.md` files under `random/reports/` and `group/reports/`.
+Check `resume` in `acceptance.json` for identical selections and equivalent predictions.
+
+## CLI and manual Gaussian boundary
+
+Choose [existing QM9 labels](#retrospective-qm9) or [new calculations](#prospective-gaussian).
+For the published predictor experiments, use the [dedicated drivers](comparisons.md#quick-start).
+
+### Retrospective QM9
+
+This example runs a **new** experiment. The
+[historical benchmark](../results/qm9_active_learning/README.md#summary-files-and-reproduction-limits)
+also requires its original cohort and run records. Keep the pinned
+[demo configuration](../examples/active_learning/qm9_demo.json) intact.
+
+With a verified XYZ archive and your own exclusions file, make a working copy.
+
+```bash
+mkdir -p data
+cp examples/active_learning/qm9_research.json data/research.json
+sha256sum data/qm9/raw/dsgdb9nsd.xyz.tar.bz2 data/qm9/raw/custom.txt
+```
+
+In `data/research.json` set `source.path` and `source.exclusions_path` to the
+two paths above, respectively. Replace the zero strings in `source.sha256` and
+`source.exclusions_sha256` with their corresponding digests. Use `custom` for
+`source.exclusions_kind` and leave `source.official_exclusions_sha256` null.
+Only use `official` for independently verified publisher exclusions and set
+that last field to the matching publisher digest. Budget memory for the full
+archive or supply a verified subset large enough for the split and budgets.
+
+```bash
+uv run python -m src.active_learning init data/research.json data/qm9_run
+uv run python -m src.active_learning status data/qm9_run
+```
+
+Check `data/qm9_run/config.json` for the resolved settings and check partition
+sizes in `status`. To pause after one delivery, add `--stop-after 1` to `run`,
+then resume without it. Finalize only after completing all runs and freezing choices.
+
+```bash
+uv run python -m src.active_learning run data/qm9_run
+uv run python -m src.active_learning finalize data/qm9_run
+uv run python -m src.active_learning report data/qm9_run
+uv run python -m src.active_learning report data/qm9_run --evaluator committee
+```
+
+Open the printed report paths. The default diagnostic uses a single random forest.
+`--evaluator committee` averages five forests with these settings, as in the
+headline benchmark. Both reports read saved predictions.
+
+### Prospective Gaussian
+
+Copy [gaussian_prospective.json](../examples/active_learning/gaussian_prospective.json)
+to `data/prospective.json`. Supply an unlabeled `source_record_id,input_smiles` CSV
+with enough eligible groups and rows. Set `source.path` and replace the zero
+`source.sha256` with the digest from `sha256sum data/candidates.csv` for the default path.
+Check [eligibility](#configuration-and-sources) and the following **before initialization**.
+
+- Gaussian 16 revision `ES64L-G16RevC.01`, neutral singlet optimization and
+  frequencies, B3LYP/def2-TZVP with GD3BJ, one processor and 2 GB Gaussian memory.
+  Verify the input policy and observed protocol IDs against the intended setup.
+- Five repeats (indices 0–4), four strategies each, 200 initial labels and
+  batches of 100 up to 1,200 attempts per strategy per repeat. Budget for
+  validation and final calculations separately. `retry.max_retries` is **0**.
+
+```bash
+uv run python -m src.active_learning init data/prospective.json data/gaussian_run
+uv run python -m src.active_learning status data/gaussian_run
+```
+
+Initialization reserves both the held-out calculations and the initial batches.
+Check `data/gaussian_run/config.json` and the attempt counts. The example follows
+repeat 0 and the random strategy. Never use retrospective `run` here.
+
+**At every handoff** inspect inputs, manifests, resource requests and remote
+paths. Follow the [cluster steps](workflows.md#hpc-compatibility) for each generated
+ID. Transfer the files, load Gaussian, submit manually and confirm scheduler
+acceptance against the attempt list. Keep job IDs to avoid duplicate submissions.
+
+> `prepare --mark-pending` records dispatch locally. It submits nothing and can
+> also generate and mark reserved work. It covers **all outstanding attempts**
+> for the repeat and strategy, even across batches. If only some were accepted,
+> stop and reconcile against the scheduler. Only mark when every job covered
+> has actually been dispatched. Never resubmit already accepted jobs.
+
+#### 1. Held-out calculations
+
+```bash
+uv run python -m src.active_learning prepare data/gaussian_run --repeat 0 --strategy __evaluation__
+```
+
+Inspect and submit the held-out jobs as above. After confirming full dispatch, record it.
+
+```bash
+uv run python -m src.active_learning prepare data/gaussian_run --repeat 0 --strategy __evaluation__ --mark-pending
+```
+
+Collect logs and failures into [attempt outcomes](#attempt-outcomes) in `heldout_results.json`.
+
+```bash
+uv run python -m src.active_learning ingest data/gaussian_run --repeat 0 --strategy __evaluation__ --outcomes heldout_results.json
+uv run python -m src.active_learning status data/gaussian_run
+```
+
+Failed or missing held-out results block evaluation. Never drop these molecules or use them for training.
+
+#### 2. Initial training batch
+
+```bash
+uv run python -m src.active_learning prepare data/gaussian_run --repeat 0 --strategy random
+```
+
+Inspect, transfer and submit the initial jobs. Confirm full dispatch before recording it.
+
+```bash
+uv run python -m src.active_learning prepare data/gaussian_run --repeat 0 --strategy random --mark-pending
+```
+
+Collect initial outcomes in `initial_results.json` and check for outstanding work after ingestion.
+
+```bash
+uv run python -m src.active_learning ingest data/gaussian_run --repeat 0 --strategy random --outcomes initial_results.json
+uv run python -m src.active_learning status data/gaussian_run
+```
+
+#### 3. Selected batches
+
+Before each `select`, review `status` for the previous training batch, including
+the initial batch. If retries are enabled, [finish any planned retries](#optional-recovery)
+**before running `select`**, even for the last batch. Wait until all attempts
+in the batch are resolved.
+
+```bash
+uv run python -m src.active_learning select data/gaussian_run --repeat 0 --strategy random
+```
+
+If `select` reports `complete`, the terminal checkpoint is saved. If it reports
+`pending`, reconcile the previous round with `status` and the scheduler.
+Proceed below only for `reserved`.
+
+```bash
+uv run python -m src.active_learning prepare data/gaussian_run --repeat 0 --strategy random
+```
+
+Inspect, transfer and submit this batch. Only after confirming full dispatch, record it.
+
+```bash
+uv run python -m src.active_learning prepare data/gaussian_run --repeat 0 --strategy random --mark-pending
+```
+
+Collect a fresh outcomes file for this round, then ingest and check status.
+
+```bash
+uv run python -m src.active_learning ingest data/gaussian_run --repeat 0 --strategy random --outcomes round_results.json
+uv run python -m src.active_learning status data/gaussian_run
+```
+
+Review failed or rejected attempts and [finish any retries](#optional-recovery)
+before repeating step 3. Continue until `select` returns `complete`.
+
+Complete step 1 for each repeat and steps 2–3 for every strategy in each repeat,
+changing both flags consistently. Only then use `finalize` and `report` as above
+with `data/gaussian_run`.
+
+#### Optional recovery
+
+The template permits **no retries**. The synthetic demo explicitly permits one.
+
+Only retry a failed or rejected training calculation in the current round
+if you enabled retries before initialization and have attempt budget left.
+Replace `SOURCE_ID` with the source record ID and give the reviewed reason.
+
+> **Do not retry a training round after `select` saves its checkpoint.**
+> This includes a call that returns `complete`. A late retry can succeed
+> while final evaluation still uses the earlier model. If this has already
+> happened, preserve the run and compare the checkpoint with the attempt
+> ledger before interpreting the scores.
+
+```bash
+uv run python -m src.active_learning retry data/gaussian_run --repeat 0 --strategy random --id SOURCE_ID --reason 'Reviewed failed calculation'
+```
+
+This reserves another attempt for the same molecule. Repeat the full preparation,
+manual dispatch, recording and ingestion sequence with its new attempt number.
+Check `status` again before returning to step 3.
+
+#### Attempt outcomes
+
+Create a JSON list using the source ID and attempt number printed by
+`prepare`. Use the exact registered log basename and local path or record
+an explicit failure with its reason. Replace the example values below.
+
+```json
+[
+  {"source_record_id":"SOURCE_ID","attempt":1,"log_path":"/local/outputs/EXACT_REGISTERED_NAME.log",
+   "resource_usage":{"job_id":"123","scope":"job","source":"supplied_scheduler_export",
+      "cpu_seconds":120.0,"wall_seconds":90.0,"allocated_cpus":2,"allocated_cpu_hours":0.05}},
+  {"source_record_id":"ANOTHER_ID","attempt":1,"outcome":"failed","reason":"Reviewed scheduler failure"}
+]
+```
+
+Omit `resource_usage` or individual unknown measurements; unknown remains null,
+never zero. CPU seconds are consumed time; allocated CPU-hours are separate supplied
+allocation measurements. Job/step scope and source/job IDs prevent duplicate counting.
+Missing files/outcomes remain outstanding; a whole rejected batch is still auditable.
+
+Prepare writes unique batch/attempt-safe conventional `molecules/gjf_files/<ID>` and
+`scripts/txt_files/<ID>` layouts below `gaussian_attempts/<calculation_id>/`. Preserve
+the exact manifests, snapshots, seeds and source/generated mappings. Transfer files
+and submit only after human inspection following the [SLURM setup](workflows.md#hpc-compatibility). Submission is manual. `--mark-pending` records manual dispatch.
+Full prior manifests survive interrupted appends; unverified orphan files fail
+visibly for review rather than being overwritten.
+
+Acceptance requires exact retained input hash, BSE basis evidence/version, declared
+neutral-singlet/gas/common-basis policy, allowed route, expected Gaussian revision,
+protocol marker, final normal termination, no errors, optimization completion,
+finite geometry/orbitals/frequencies, graph identity, and no mode below -10 cm^-1.
+Small negative modes are retained and recorded, not certified as strict minima.
+Only one exact settings-preserving `#n geom=allcheck guess=tcheck` automatic
+opt/freq continuation is supported. Other links/restarts/continuation spellings and
+SPE fail closed; more real Gaussian variants need reviewed fixtures and a versioned
+policy. Supplied-input/log evidence does not independently prove Gaussian internals.
+Attempt-scoped audit snapshots preserve reports/XYZ; conflicting second logs are
+quarantined. One accepted training label per molecule; no last-write-wins resolution.
+
+For retrospective Gaussian data, supply original manifest columns, exact input and
+log paths and expected policy and revision. The importer revalidates the evidence.
 
 ## Configuration and sources
 
@@ -146,84 +375,6 @@ The shortlist strategies save its length and ordered hash. The opt-in
 `uncertainty_random` arm also saves its draw seed. Use the
 [dedicated diversity pilot](comparisons.md#qm9-diversity-pilot) to commit all four
 matched decisions before revealing their batches.
-
-## CLI and manual Gaussian boundary
-
-For the retrospective example, save the configured QM9 template as
-`config.json` and choose a new experiment directory.
-
-```bash
-uv run python -m src.active_learning init config.json data/experiment
-uv run python -m src.active_learning status data/experiment
-# Pause after one delivery, then resume. Omit the next line for an uninterrupted run.
-uv run python -m src.active_learning run data/experiment --stop-after 1
-uv run python -m src.active_learning run data/experiment
-uv run python -m src.active_learning finalize data/experiment
-uv run python -m src.active_learning report data/experiment
-uv run python -m src.active_learning report data/experiment --evaluator committee
-```
-
-`run` is retrospective only. For prospective experiments, start separately with the configured
-Gaussian template and an unused directory. Run only the initialization command
-above before following the steps below. Round 0 already reserves the initial set. Prepare and ingest the fixed heldout overhead separately using
-strategy `__evaluation__` (never training labels), then initial and selected batches:
-
-```bash
-uv run python -m src.active_learning prepare data/experiment --strategy __evaluation__
-uv run python -m src.active_learning ingest data/experiment --strategy __evaluation__ --outcomes heldout_results.json
-uv run python -m src.active_learning prepare data/experiment --strategy random
-uv run python -m src.active_learning ingest data/experiment --strategy random --outcomes initial_results.json
-uv run python -m src.active_learning select data/experiment --strategy random
-uv run python -m src.active_learning prepare data/experiment --strategy random --mark-pending
-uv run python -m src.active_learning ingest data/experiment --strategy random --outcomes round_results.json
-uv run python -m src.active_learning retry data/experiment --strategy random --id SOURCE_ID --reason 'Reviewed failed calculation'
-```
-
-Repeat `select/prepare/ingest` through the fixed caps; the final `select` saves the
-last terminal checkpoint and returns complete. `--repeat` selects a configured repeat
-index. Failed/missing heldout results block evaluation until a permitted explicit
-retry succeeds; evaluation membership is never silently reduced. All training
-strategies require their own selected attempts. Externally labeled Gaussian
-initialization in retrospective mode must include original manifest columns, exact
-input/log paths and expected policy/revision: all evidence is revalidated. There is
-no manual accepted-CSV bypass or automatic legacy provenance assignment.
-
-Each outcome is keyed to one registered attempt, not guessed recursive filenames:
-
-```json
-[
-  {"source_record_id":"SOURCE_ID","attempt":1,"log_path":"/local/outputs/EXACT_REGISTERED_NAME.log",
-   "resource_usage":{"job_id":"123","scope":"job","source":"supplied_scheduler_export",
-      "cpu_seconds":120.0,"wall_seconds":90.0,"allocated_cpus":2,"allocated_cpu_hours":0.05}},
-  {"source_record_id":"ANOTHER_ID","attempt":1,"outcome":"failed","reason":"Reviewed scheduler failure"}
-]
-```
-
-Omit `resource_usage` or individual unknown measurements; unknown remains null,
-never zero. CPU seconds are consumed time; allocated CPU-hours are separate supplied
-allocation measurements. Job/step scope and source/job IDs prevent duplicate counting.
-Missing files/outcomes remain outstanding; a whole rejected batch is still auditable.
-Default retry cap 0 means no retry until a newly configured experiment permits it;
-retry is always manual and counts a new attempt without another acquired-molecule count.
-
-Prepare writes unique batch/attempt-safe conventional `molecules/gjf_files/<ID>` and
-`scripts/txt_files/<ID>` layouts below `gaussian_attempts/<calculation_id>/`. Preserve
-the exact manifests, snapshots, seeds and source/generated mappings. Transfer files
-and submit only after human inspection following the [SLURM setup](workflows.md#hpc-compatibility). Submission is manual. `--mark-pending` records manual dispatch.
-Full prior manifests survive interrupted appends; unverified orphan files fail
-visibly for review rather than being overwritten.
-
-Acceptance requires exact retained input hash, BSE basis evidence/version, declared
-neutral-singlet/gas/common-basis policy, allowed route, expected Gaussian revision,
-protocol marker, final normal termination, no errors, optimization completion,
-finite geometry/orbitals/frequencies, graph identity, and no mode below -10 cm^-1.
-Small negative modes are retained and recorded, not certified as strict minima.
-Only one exact settings-preserving `#n geom=allcheck guess=tcheck` automatic
-opt/freq continuation is supported. Other links/restarts/continuation spellings and
-SPE fail closed; more real Gaussian variants need reviewed fixtures and a versioned
-policy. Supplied-input/log evidence does not independently prove Gaussian internals.
-Attempt-scoped audit snapshots preserve reports/XYZ; conflicting second logs are
-quarantined. One accepted training label per molecule; no last-write-wins resolution.
 
 ## State, recovery, finalization and report interpretation
 

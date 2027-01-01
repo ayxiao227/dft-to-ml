@@ -2,6 +2,9 @@
 
 > Historical record. Branches, instructions and test counts below refer to the original work. See the [current workflow](../workflows.md) and [comparison guide](../comparisons.md) for runnable examples.
 
+> The opening status is a historical snapshot from M03. Later entries cover
+> [M03b approval](#39--m03b-independent-approval) and the [stopping point](#40--m03b-stopping-point).
+
 **Active milestone** M03 · Compare predictors on fixed random labels
 **Branch** `milestone/03-predictor-comparison`
 **M02 parent** `milestone/02-diversity-pilot` at `03c2f073b479143166859cabd157af2eeca18455`

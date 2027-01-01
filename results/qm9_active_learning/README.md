@@ -7,11 +7,15 @@ prediction at a fixed training budget. The hybrid improved on uncertainty-only
 sampling, but **none of the tested acquisition rules showed a consistent advantage
 over random sampling** in this experiment.
 
+> **Custom exclusions.** This benchmark used a custom exclusion list. The
+> [M01 workflow](../../docs/comparisons.md#quick-start) has the same accepted
+> count but independently defined membership. Its smaller example cannot
+> recreate this benchmark.
+
 ## Experiment
 
 - **Cohort:** 119,452 accepted, deduplicated QM9 molecules; 14,433 records excluded
-  by the recorded curation rules. This is a curated cohort with a custom exclusion
-  list, rather than an exact published QM9 split.
+  by the recorded curation rules.
 - **Target:** publisher QM9 DFT orbital gap in eV, with recorded
   B3LYP/6-31G(2df,p) gas-phase provenance. These are not experimental optical gaps.
 - **Representation:** 28 input-graph descriptors and 2,048-bit Morgan fingerprints
@@ -23,12 +27,12 @@ over random sampling** in this experiment.
   from acquisition. The group rule combines ring Murcko scaffolds with generic
   acyclic topology. It enforces group separation but does not guarantee general
   out-of-distribution performance.
-- **Models:** training-mean and scaled Ridge baselines, a single RF, and a
+- **Models:** training-mean and scaled Ridge baselines, a single random forest (RF), and a
   five-member molecule-bootstrap RF committee. Forests use 100 trees, depth 20,
   minimum leaf size 2, and max_features 1.0; Ridge alpha is 1.0.
 - **Acquisition:** random; greedy MaxMin binary-Tanimoto diversity; descending
   committee disagreement; or uncertainty shortlisting followed by MaxMin diversity.
-  Disagreement is the sample SD of committee predictions, not a calibrated interval.
+  Disagreement is the sample standard deviation (SD) of committee predictions, not a calibrated interval.
 
 | Repeat | Initial labels | Initial pool | Validation | Final test |
 |---|---:|---:|---:|---:|
@@ -43,10 +47,17 @@ in the 200–1,200 training-label budgets.
 
 ## Final-test results
 
-At 1,200 training labels, values are equal-weight mean ± sample SD across five
-repeats. Differences pair the same repeat, evaluator, holdout, and label budget;
-negative differences favor the strategy. Acquisition and prediction evaluator are
-separate choices: the RF committee is evaluated for every acquisition strategy.
+The hybrid shortlists high-disagreement molecules, then picks structurally
+diverse examples. Each dot shows the strategy’s mean absolute error (MAE)
+minus random MAE on the same final-test molecules in one run. Left of zero
+means lower error. Vertical offsets separate nearby points.
+
+![Hybrid and diversity each beat random in two of five runs at 1,200 labels. Uncertainty alone never won.](overview.svg)
+
+**Five forests** contribute to each committee prediction within a run.
+**Five runs** give five paired comparisons per strategy. The table shows
+equal-weight means ± sample SD across those runs at 1,200 training labels.
+Each strategy is evaluated with both the committee and a single forest.
 
 | Acquisition | Committee MAE (eV) | Single RF MAE (eV) | Paired committee ΔMAE vs. random (eV) | Committee wins |
 |---|---:|---:|---:|---:|
@@ -58,10 +69,12 @@ separate choices: the RF committee is evaluated for every acquisition strategy.
 Uncertainty-only sampling had **15.3% higher mean committee MAE than random**.
 The hybrid reduced mean MAE from 0.4043 to 0.3449 eV, **14.7% below uncertainty-only**.
 Its mean endpoint MAE was 1.66% below random, but it won only two paired repeats;
-its differences from random ranged from −0.0326 to +0.0125 eV. This does not
-establish consistent superiority over random.
+the two gains outweighed three smaller losses. In repeat order (0–4), the
+[paired differences](paired_repeats.csv) were **+0.0039, −0.0326, +0.0125,
+−0.0232 and +0.0104 eV**. The lower mean does not establish consistent
+superiority over random.
 
-![Each paired endpoint result](paired_endpoint.png)
+![The hybrid had two large gains and three smaller losses against random at the endpoint.](paired_endpoint.png)
 
 The full learning curves give the same caution. The committee's normalized
 trapezoidal area over 200–1,200 labels was **0.3816 eV for random** and
@@ -69,7 +82,7 @@ trapezoidal area over 200–1,200 labels was **0.3816 eV for random** and
 +0.0005 ± 0.0099 eV. This descriptive curve summary is not a percentage of labels
 saved; no target-MAE threshold was prespecified.
 
-![Final-test learning curves and paired differences](learning_curves.png)
+![Random and hybrid have similar average error over eleven budgets. Uncertainty alone ends with the highest error.](learning_curves.png)
 
 Bands show ±1 sample SD across seeded runs, not confidence intervals. Repeats
 share molecules, so they are not independent chemical datasets. No significance
@@ -98,11 +111,13 @@ they do not independently rule out unrecorded prior test-driven decisions.
 - [paired_repeats.csv](paired_repeats.csv): per-repeat final-test MAE differences
   from random, with matching evaluator and budget; no molecule-level records.
 - [endpoint_summary.csv](endpoint_summary.csv): the 1,200-label rows for all evaluators.
-- [plot.py](plot.py): regenerate both figures from these committed tables:
+- [plot.py](plot.py): regenerate both detailed PNGs from these committed tables.
 
   ```bash
-  uv run python results/qm9_active_learning/plot.py
+  uv run --locked python results/qm9_active_learning/plot.py
   ```
+
+Use the [overview generator](../../docs/comparisons.md#replot) for the SVG.
 
 These are aggregate results calculated from the saved experiment artifacts.
 Private source data, per-molecule predictions, databases, models, and full audit

@@ -2,38 +2,40 @@
 
 [Project](../README.md) · [Results](../results/README.md)
 
-Run the real QM9 example and diversity pilot first. Then choose either predictor comparison. SelectedML runs independently of xTB.
+| Goal | Route | What to open |
+|---|---|---|
+| Reproduce chemical grouping (Figure 1) | [M01](#quick-start) → [M02](#qm9-diversity-pilot) → [M03b](#selectedml-predictor-comparison), no xTB | `data/m03b/report.md` and completion marker `manifest.json` |
+| Check selection (Figure 2) | [Historical tables](../results/qm9_active_learning/README.md#summary-files-and-reproduction-limits), exact retraining needs private records | `paired_repeats.csv` |
+| Reproduce the correction (Figure 3) | [M01](#quick-start) → [M02](#qm9-diversity-pilot) → [M03](#qm9-predictor-comparison) with xTB 6.7.1 | `trial.json` then `report.md` |
+| Check installation | [Synthetic demo](../README.md#quick-start) | Both `report.md` files and `acceptance.json` |
+| Redraw images | [Replot](#replot) | Three SVGs or two PNGs |
+| Run the optimized-structure baseline | [Separate importer](workflows.md#separate-qm9-benchmark) | `features.csv` |
 
 ## Quick start
 
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Install the locked environment from the repository root.
+Start both predictor routes here. Use Linux (WSL on Windows), Python 3.12 and
+[uv](https://docs.astral.sh/uv/) at the root of a Git clone. SelectedML records
+`HEAD` and working tree status, so a source ZIP is insufficient.
+Leave [qm9_demo.json](../examples/active_learning/qm9_demo.json) byte-for-byte
+unchanged. The M01 driver uses it and M03b checks its exact hash, even for formatting.
 
 ```bash
 uv sync --locked
+uv run --locked python -m src.active_learning.qm9_demo --output data/qm9_demo
 ```
 
-For either predictor comparison, run the real QM9 example (M01) in the last row. The first two commands are optional independent checks.
-
-| Route | Command |
-|---|---|
-| Replot the published benchmark tables | `uv run --locked python results/qm9_active_learning/plot.py` |
-| Check the software offline with synthetic labels | `uv run --locked python -m src.active_learning.smoke --output data/al_demo` |
-| Train and report the real QM9 example | `uv run --locked python -m src.active_learning.qm9_demo --output data/qm9_demo` |
-
-The synthetic check exercises strategy comparisons, pause and resume, and report
-generation. Use a new output directory to repeat it. The real example downloads
-two original Figshare files, verifies the pinned SHA-256 digests, then curates
+The real example (M01) downloads two original Figshare files, verifies the pinned SHA-256 digests, then curates
 the full archive. To use verified files already on disk, add
 `--raw-dir /path/to/raw` with `dsgdb9nsd.xyz.tar.bz2` and
 `uncharacterized.txt` in that directory. Run the same real command with the same
 paths to resume after interruption. Plan for one CPU thread, several GiB of RAM
 and a few GiB of free disk including the Python environment and about 87 MB of
-raw inputs. Neither example requires a Gaussian installation, GPU or cluster.
+raw inputs. M01 runs without Gaussian, a GPU or a cluster.
 
 The real example uses the independently versioned `qm9-official-m01-v1`
 cohort. It reserves the union of three future chemical-group splits before
 sampling 2,000 molecules by ID. The random and uncertainty arms share 100
-initial training labels and acquire two batches of 25 each. The report shows MAE
+initial training labels and acquire two batches of 25 each. The report shows mean absolute error (MAE)
 on separate validation groups at 100, 125 and 150 labels. Validation labels are
 additional to the training budget. The local final groups remain unused and
 finalization is disabled.
@@ -80,34 +82,8 @@ annotated MaxMin predictions. The report compares selection rules on one
 validation split. Full-pool random remains the default. See
 [the M02 specification](specs/M02.md) for the four arms and their contrasts.
 
-## QM9 predictor comparison
-
-After the real QM9 example and diversity pilot, install xTB 6.7.1 locally.
-Replace the executable path below and start with the timing trial (M03).
-
-```bash
-uv run --locked python -m src.active_learning.predictor_comparison \
-  --demo-dir data/qm9_demo --pilot-dir data/m02 --raw-dir data/qm9_demo/raw \
-  --xtb /path/to/xtb/bin/xtb --output data/m03 --trial-only
-```
-
-The trial uses the first 20 training IDs and records original per-input
-costs, successful gaps and failures. Review `trial.json` and its example
-success. The trial rows identify the archived output in the `singlepoints/`
-subdirectory of the cache. Run the same command without `--trial-only` to
-verify and reuse those attempts, process the remaining IDs and render the
-comparison. The cache defaults to the sibling `data/m03-cache`. Supply
-`--parameter-dir` if your xTB parameter files live outside the distribution's
-`share/xtb` directory. Plan for one CPU thread and several GiB of memory and
-disk including the environment.
-
-The comparison holds training IDs fixed at 200, 600 and 1,200 labels. It reports
-the baseline RF, two descriptor additions, raw xTB, a constant correction and
-a learned residual correction. The full cohort counts baseline fallbacks
-where inputs fail. The matched analysis refits learned models on the same
-successful IDs. Open the printed `report.md` path for paired validation
-errors, coverage, compute, failures and example structures. The
-[M03 specification](specs/M03.md) defines the frozen memberships and costs.
+Continue to [M03b](#selectedml-predictor-comparison) for chemical grouping
+or [M03](#qm9-predictor-comparison) for the xTB comparison.
 
 ## SelectedML predictor comparison
 
@@ -134,3 +110,44 @@ measure sensitivity to training membership on one development split.
 See the [M03b protocol](specs/M03b.md) for the pinned SelectedML
 rules, fallback, exclusions, hash evidence and interpretation.
 
+
+## QM9 predictor comparison
+
+After the real QM9 example and diversity pilot, install xTB 6.7.1 locally.
+If M01 used a custom raw directory, reuse it for `--raw-dir` in both M03 commands.
+Replace the executable path below and start with the timing trial (M03).
+
+```bash
+uv run --locked python -m src.active_learning.predictor_comparison \
+  --demo-dir data/qm9_demo --pilot-dir data/m02 --raw-dir data/qm9_demo/raw \
+  --xtb /path/to/xtb/bin/xtb --output data/m03 --trial-only
+```
+
+The trial uses the first 20 training IDs and records original per-input
+costs, successful gaps and failures. Review `trial.json` and its example
+success. The trial rows identify the archived output in the `singlepoints/`
+subdirectory of the cache. Run the same command without `--trial-only` to
+verify and reuse those attempts, process the remaining IDs and render the
+comparison. The cache defaults to the sibling `data/m03-cache`. Supply
+`--parameter-dir` if your xTB parameter files live outside the distribution's
+`share/xtb` directory. Plan for one CPU thread and several GiB of memory and
+disk including the environment.
+
+The comparison holds training IDs fixed at 200, 600 and 1,200 labels. It reports
+the baseline random forest, two descriptor additions, raw xTB, a constant correction and
+a learned residual correction. The full cohort counts baseline fallbacks
+where inputs fail. The matched analysis refits learned models on the same
+successful IDs. Open the printed `report.md` path for paired validation
+errors, coverage, compute, failures and example structures. The
+[M03 specification](specs/M03.md) defines the frozen memberships and costs.
+
+## Replot
+
+After locked setup, use a disposable checkout. These commands overwrite images
+from the published tables without training. The first writes `overview.svg`
+in each study directory. The second writes two PNGs in `results/qm9_active_learning/`.
+
+```bash
+uv run --locked python results/plot_overview.py
+uv run --locked python results/qm9_active_learning/plot.py
+```
