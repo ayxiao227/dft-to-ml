@@ -24,14 +24,13 @@ uv sync --locked
 uv run --locked python -m src.active_learning.qm9_demo --output data/qm9_demo
 ```
 
-The real example (M01) downloads
-two original Figshare files, verifies the pinned SHA-256 digests, then curates
+The real example (M01) downloads two original Figshare files, verifies the pinned SHA-256 digests, then curates
 the full archive. To use verified files already on disk, add
 `--raw-dir /path/to/raw` with `dsgdb9nsd.xyz.tar.bz2` and
 `uncharacterized.txt` in that directory. Run the same real command with the same
 paths to resume after interruption. Plan for one CPU thread, several GiB of RAM
 and a few GiB of free disk including the Python environment and about 87 MB of
-raw inputs. M01 requires a Gaussian installation, GPU or cluster.
+raw inputs. M01 runs without Gaussian, a GPU or a cluster.
 
 The real example uses the independently versioned `qm9-official-m01-v1`
 cohort. It reserves the union of three future chemical-group splits before
