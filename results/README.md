@@ -2,6 +2,9 @@
 
 [Project](../README.md) · [Redraw figures or rerun comparisons](../docs/comparisons.md)
 
+<a id="predictor-comparisons"></a>
+<a id="qm9-active-learning-benchmark"></a>
+
 **Compare errors within each experiment.** The predictor studies share a development validation set. The historical benchmark uses a different cohort and reserved final-test groups within each repeat. Its endpoint error cannot rank its models against the validation studies.
 
 | Research question | Evaluation set | Comparison | What you can check here |

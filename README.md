@@ -14,11 +14,11 @@ With **200 training molecules**, separate kernel ridge regression models for thr
 
 ## Does chemical classification improve prediction?
 
-Kernel ridge regression uses molecular similarity to predict a gap. The shared model learns from the whole sample. Each specialist learns only from its chemical class. Mean absolute error (MAE) is the average distance between predicted and calculated gaps in electronvolts (eV). Lower is better.
+Kernel ridge regression uses molecular similarity to predict a gap. The target is a calculated orbital gap, distinct from a measured optical gap. The shared model learns from the whole sample. Each specialist learns only from its chemical class. Mean absolute error (MAE) is the average distance between predicted and calculated gaps in electronvolts (eV). Lower is better.
 
 ![Class-specific kernel ridge error was lower at all three sizes. The reduction fell from 21.1% to 15.5%.](results/selected_ml/overview.svg)
 
-**Figure 1.** The reduction was largest at 200 molecules, falling to 19.0% at 600 and 15.5% at 1,200. Each pair averages three samples on one validation set. The percentage measures error reduction at a fixed training size. These studies reused QM9 values and measured no DFT savings.
+**Figure 1.** The reduction was largest at 200 molecules, falling to 19.0% at 600 and 15.5% at 1,200. Each pair averages three samples on one validation set. The percentage measures error reduction at a fixed training size. These studies reused QM9 values and did not measure DFT cost savings.
 
 [Worked example and random forest comparison](results/selected_ml/README.md) · [Reproduce Figure 1 from QM9](docs/comparisons.md#quick-start)
 
@@ -52,7 +52,7 @@ The xTB calculation used one unoptimized 3D structure per successful input. I wa
 
 ## Quick start
 
-Use a Git clone with Python 3.12 and [uv](https://docs.astral.sh/uv/). I checked these commands on Linux. On Windows, use a Linux environment such as WSL. The active-learning tools import Unix modules (`fcntl` and `resource`).
+Use a Git clone with Python 3.12 and [uv](https://docs.astral.sh/uv/). These commands were checked on Linux. On Windows, use a Linux environment such as WSL. The active-learning tools import Unix modules (`fcntl` and `resource`).
 
 ```bash
 git clone https://github.com/ayxiao227/dft-to-ml.git

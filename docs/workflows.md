@@ -176,7 +176,9 @@ The split command never overwrites an existing split directory. By default it gr
 ring molecules by Murcko scaffold and acyclic molecules by generic whole-molecule
 topology; this is a documented heuristic, not a chemical-similarity guarantee.
 `--random` requests a random split instead. Develop only on `development.csv`; keep
-`final_test.csv` untouched. The `--cv` command uses only development folds. Once the random forest settings are fixed, evaluate once.
+`final_test.csv` untouched. The `--cv` command uses only development folds.
+
+Once the random forest settings are fixed, evaluate once.
 
 ```bash
 uv run python -m src.final_evaluate data/frozen_batch01/development.csv data/frozen_batch01/final_test.csv results/final_batch01 --features conj --trees 200

@@ -161,7 +161,9 @@ Once the previous batch is resolved, select again.
 uv run python -m src.active_learning select data/gaussian_run --repeat 0 --strategy random
 ```
 
-If `select` reports completion, the terminal checkpoint is saved. Otherwise prepare the new reservations.
+If `select` reports `complete`, the terminal checkpoint is saved. If it reports
+`pending`, reconcile the previous round with `status` and the scheduler.
+Proceed below only for `reserved`.
 
 ```bash
 uv run python -m src.active_learning prepare data/gaussian_run --repeat 0 --strategy random
@@ -199,7 +201,9 @@ manual dispatch, recording and ingestion sequence with its new attempt number.
 
 #### Attempt outcomes
 
-Each outcome is keyed to one registered attempt, not guessed recursive filenames:
+Create a JSON list using the source ID and attempt number printed by
+`prepare`. Use the exact registered log basename and local path or record
+an explicit failure with its reason. Replace the example values below.
 
 ```json
 [
