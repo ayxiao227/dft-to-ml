@@ -1,0 +1,4 @@
+labels,global_krr_mae_eV,class_krr_mae_eV,reduction_pct
+200,0.5388,0.4250,21.1
+600,0.4814,0.3898,19.0
+1200,0.4491,0.3797,15.5

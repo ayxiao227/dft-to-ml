@@ -1,0 +1,7 @@
+labels,method,validation_mae_eV
+1200,Direct RF,0.380981
+1200,RF + conjugation,0.383229
+1200,RF + all additions,0.377352
+1200,Raw GFN2-xTB,2.361592
+1200,xTB + mean offset,0.964699
+1200,xTB + learned correction,0.812123

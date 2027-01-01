@@ -62,7 +62,12 @@ def parse_xyz(text):
     ident=int(p[1]);values=[float(v.replace('*^','e')) for v in p[2:]]
     if not all(math.isfinite(v) for v in values):raise ValueError('Nonfinite properties')
     homo,lumo,gap=values[5:8]
-    if gap<0 or abs(lumo-homo-gap)>2e-4:raise ValueError('Inconsistent orbital gap')
+    gap_error = abs(lumo - homo - gap)
+    # Printed decimal values at the inclusive cutoff may round slightly high
+    # after subtraction in binary floating point.
+    limit = 2e-4
+    if gap < 0 or (gap_error > limit and not math.isclose(gap_error, limit, rel_tol=0, abs_tol=1e-12)):
+        raise ValueError('Inconsistent orbital gap')
     coordinates=[]
     for line in lines[2:n+2]:
         atom=line.replace('*^','e').split()
