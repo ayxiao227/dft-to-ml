@@ -1,6 +1,6 @@
 # Code quality audit and implementation status
 
-> Historical record. Branches, instructions and test counts below refer to the original work. See the [current workflow](../workflows.md) and [comparison guide](../comparisons.md) for runnable examples.
+> Historical record covering baseline `4798d5a`. “Fix Immediately” and branch status describe that audit period. Branches, instructions and test counts below refer to the original work. See the [current workflow](../workflows.md) and [comparison guide](../comparisons.md) for runnable examples.
 
 Current active-learning implementation and verification are documented in
 [the workflow guide](../active_learning.md) and
