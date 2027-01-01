@@ -6,7 +6,7 @@ Can a cheaper GFN2-xTB orbital gap improve on predicting the QM9 density functio
 
 ![Direct forests reached about 0.38 eV. Correcting xTB reduced validation error to 0.965 eV with a constant and 0.812 eV with a learned correction.](overview.svg)
 
-**At 1,200 training molecules** the simple direct baseline reached 0.381 eV. The expanded forest had the lowest displayed error at 0.377 eV. The bars and table include all 863 validation molecules from 336 groups.
+With a **budget of 1,200 training molecules**, the simple direct baseline reached 0.381 eV. The expanded forest had the lowest displayed error at 0.377 eV. The bars and table include all 863 validation molecules from 336 groups.
 
 | Predictor | Validation MAE (eV) |
 |---|---:|
@@ -16,6 +16,8 @@ Can a cheaper GFN2-xTB orbital gap improve on predicting the QM9 density functio
 | Uncorrected GFN2-xTB | 2.361592 |
 | xTB + constant offset | 0.964699 |
 | xTB + learned correction | 0.812123 |
+
+**Training coverage.** Of the 1,200 planned training molecules, 16 failed 3D structure generation before xTB ran. Both the constant offset and the learned correction used the remaining **1,184 paired DFT and xTB gaps**. Raw xTB has no correction to fit.
 
 The first addition measures the size of the largest conjugated component. The four-feature version also includes the fraction of heavy atoms that are fluorine and the minimum and maximum heavy-atom Gasteiger partial charges.
 

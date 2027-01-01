@@ -36,11 +36,11 @@ In a separate active-learning benchmark, I revealed existing QM9 gaps as each st
 
 ## Can a lower-cost quantum calculation help?
 
-I compared random forests that predict the DFT gap directly with a forest that learns a molecule-specific correction to a cheaper calculation (GFN2-xTB). Both used the first training sample from Figure 1 at each size.
+I compared random forests that predict the DFT gap directly with a forest that learns a molecule-specific correction to a cheaper calculation (GFN2-xTB). I used the first training order from Figure 1 at each budget. The correction model used only molecules with both a DFT gap and an xTB gap.
 
 ![Direct forests reached about 0.38 eV validation error. A learned xTB correction reached 0.812 eV compared with 0.965 eV for a constant offset.](results/predictor_comparison/overview.svg)
 
-**Figure 3.** At 1,200 training molecules, learning the correction lowered validation MAE from **0.965 to 0.812 eV**. The direct baseline reached **0.381 eV** and the expanded forest had the lowest error at **0.377 eV**. For 22 of 863 validation molecules, 3D input generation failed before xTB ran, so the xTB approaches used the baseline prediction.
+**Figure 3.** With a budget of 1,200 training molecules, learning the correction lowered validation MAE from **0.965 to 0.812 eV**. The direct baseline reached **0.381 eV** and the expanded forest had the lowest error at **0.377 eV**. For 22 of 863 validation molecules, 3D input generation failed before xTB ran, so the xTB approaches used the baseline prediction.
 
 [Six scores and geometry limitations](results/predictor_comparison/README.md) · [Reproduce with xTB](docs/comparisons.md#qm9-predictor-comparison)
 

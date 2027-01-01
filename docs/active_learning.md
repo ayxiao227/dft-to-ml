@@ -155,7 +155,10 @@ uv run python -m src.active_learning status data/gaussian_run
 
 #### 3. Selected batches
 
-Once the previous batch is resolved, select again.
+Before each `select`, review `status` for the previous training batch, including
+the initial batch. If retries are enabled, [finish any planned retries](#optional-recovery)
+**before running `select`**, even for the last batch. Wait until all attempts
+in the batch are resolved.
 
 ```bash
 uv run python -m src.active_learning select data/gaussian_run --repeat 0 --strategy random
@@ -175,12 +178,15 @@ Inspect, transfer and submit this batch. Only after confirming full dispatch, re
 uv run python -m src.active_learning prepare data/gaussian_run --repeat 0 --strategy random --mark-pending
 ```
 
-Collect a fresh outcomes file for this round, then ingest and check status before repeating step 3.
+Collect a fresh outcomes file for this round, then ingest and check status.
 
 ```bash
 uv run python -m src.active_learning ingest data/gaussian_run --repeat 0 --strategy random --outcomes round_results.json
 uv run python -m src.active_learning status data/gaussian_run
 ```
+
+Review failed or rejected attempts and [finish any retries](#optional-recovery)
+before repeating step 3. Continue until `select` returns `complete`.
 
 Complete step 1 for each repeat and steps 2–3 for every strategy in each repeat,
 changing both flags consistently. Only then use `finalize` and `report` as above
@@ -189,8 +195,16 @@ with `data/gaussian_run`.
 #### Optional recovery
 
 The template permits **no retries**. The synthetic demo explicitly permits one.
-Only in an experiment configured in advance with retries and remaining budget,
-replace `SOURCE_ID` with the failed record and give the reviewed reason.
+
+Only retry a failed or rejected training calculation in the current round
+if you enabled retries before initialization and have attempt budget left.
+Replace `SOURCE_ID` with the source record ID and give the reviewed reason.
+
+> **Do not retry a training round after `select` saves its checkpoint.**
+> This includes a call that returns `complete`. A late retry can succeed
+> while final evaluation still uses the earlier model. If this has already
+> happened, preserve the run and compare the checkpoint with the attempt
+> ledger before interpreting the scores.
 
 ```bash
 uv run python -m src.active_learning retry data/gaussian_run --repeat 0 --strategy random --id SOURCE_ID --reason 'Reviewed failed calculation'
@@ -198,6 +212,7 @@ uv run python -m src.active_learning retry data/gaussian_run --repeat 0 --strate
 
 This reserves another attempt for the same molecule. Repeat the full preparation,
 manual dispatch, recording and ingestion sequence with its new attempt number.
+Check `status` again before returning to step 3.
 
 #### Attempt outcomes
 
