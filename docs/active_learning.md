@@ -4,7 +4,7 @@ This extension asks whether active learning reduces training labels or measured
 calculation cost for **DFT HOMO–LUMO orbital-gap prediction in eV**, including on
 unfamiliar structures. It does not optimize for small gaps or predict optical gaps.
 The software does not assume an advantage over random sampling. See
-[acceptance evidence](active_learning_acceptance.md) for actual tests and unrun checks.
+[archived acceptance checks](archive/active_learning_acceptance.md) for the original release and [QM9 results](../results/qm9_active_learning/README.md) for the benchmark.
 
 ## Local installation and bounded acceptance
 
@@ -144,16 +144,18 @@ Runtime grows with reference/pool size. Nonfinite predictions fail before reserv
 equal/zero disagreement records a warning and keeps deterministic ties.
 The shortlist strategies save its length and ordered hash. The opt-in
 `uncertainty_random` arm also saves its draw seed. Use the
-[dedicated diversity pilot](../README.md#qm9-diversity-pilot) to commit all four
+[dedicated diversity pilot](comparisons.md#qm9-diversity-pilot) to commit all four
 matched decisions before revealing their batches.
 
 ## CLI and manual Gaussian boundary
 
+For the retrospective example, save the configured QM9 template as
+`config.json` and choose a new experiment directory.
+
 ```bash
 uv run python -m src.active_learning init config.json data/experiment
 uv run python -m src.active_learning status data/experiment
-uv run python -m src.active_learning run data/experiment
-# To exercise retrospective pause/resume:
+# Pause after one delivery, then resume. Omit the next line for an uninterrupted run.
 uv run python -m src.active_learning run data/experiment --stop-after 1
 uv run python -m src.active_learning run data/experiment
 uv run python -m src.active_learning finalize data/experiment
@@ -161,8 +163,9 @@ uv run python -m src.active_learning report data/experiment
 uv run python -m src.active_learning report data/experiment --evaluator committee
 ```
 
-`run` is retrospective only. For prospective experiments, round 0 already reserves
-the initial set. Prepare and ingest the fixed heldout overhead separately using
+`run` is retrospective only. For prospective experiments, start separately with the configured
+Gaussian template and an unused directory. Run only the initialization command
+above before following the steps below. Round 0 already reserves the initial set. Prepare and ingest the fixed heldout overhead separately using
 strategy `__evaluation__` (never training labels), then initial and selected batches:
 
 ```bash
@@ -206,8 +209,7 @@ retry is always manual and counts a new attempt without another acquired-molecul
 Prepare writes unique batch/attempt-safe conventional `molecules/gjf_files/<ID>` and
 `scripts/txt_files/<ID>` layouts below `gaussian_attempts/<calculation_id>/`. Preserve
 the exact manifests, snapshots, seeds and source/generated mappings. Transfer files
-and submit only after human inspection using the existing Great Lakes conventions
-in the [cluster workflow](workflows.md#hpc-transfer-and-execution); the program never submits. `--mark-pending` records manual dispatch.
+and submit only after human inspection following the [SLURM setup](workflows.md#hpc-compatibility). Submission is manual. `--mark-pending` records manual dispatch.
 Full prior manifests survive interrupted appends; unverified orphan files fail
 visibly for review rather than being overwritten.
 

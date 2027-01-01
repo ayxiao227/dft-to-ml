@@ -75,6 +75,28 @@ class PipelineTests(unittest.TestCase):
                     generate_slurm_scripts(pd.DataFrame({'SMILES':['C']}),ID='test')
             finally:os.chdir(before)
 
+    def test_portable_slurm_script(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = create_txt_file("m", root, "x")
+            self.assertNotIn("#SBATCH --account", script.read_text())
+            source = root / "home dir/dft_ml/gjf_files/x/m.gjf"
+            source.parent.mkdir(parents=True)
+            source.write_text("input")
+            stub = """g16() { echo 'Normal termination of Gaussian' > input.log; touch m.chk; }
+formchk() { touch output.fchk; }
+"""
+            script.write_text(script.read_text().replace("set -euo pipefail", stub + "set -euo pipefail"))
+            env = dict(os.environ, HOME=str(root / "home dir"), SLURM_JOB_ID="123",
+                       DFT_SCRATCH=str(root / "scratch dir"))
+            subprocess.run(["bash", str(script)], env=env, check=True)
+            self.assertTrue((root / "home dir/dft_ml/log_files/x/123/m.log").exists())
+            self.assertFalse(list((root / "scratch dir").iterdir()))
+            override = create_txt_file("m", root, "x", account="test-allocation")
+            self.assertIn("#SBATCH --account=test-allocation", override.read_text())
+            with self.assertRaises(ValueError):
+                create_txt_file("m", root, "x", account="bad\ncommand")
+
     def test_shell_retains_scratch_on_transfer_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

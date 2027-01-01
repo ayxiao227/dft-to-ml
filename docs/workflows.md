@@ -30,6 +30,11 @@ historical scores or execute Gaussian. No credentials are needed for these tests
 
 ## Generate inputs
 
+Choose one example. The three-name demo uses PubChem and illustrates input
+generation only. For the full walkthrough, supply a CSV with at least 100
+distinct eligible molecules and run the second command. The examples below
+use that batch throughout.
+
 ```bash
 uv run python main.py --names methane ethanol acetone --id demo --cpus 12 --memory-gb 8
 uv run python main.py --csv molecules.csv --id batch01 --sample 100 --seed 42
@@ -62,18 +67,33 @@ runs. This CLI is for the small-molecule dataset, not a general metal-complex wo
 The workflow was developed and tested on the University of
 Michigan's Great Lakes high-performance computing (HPC) cluster.
 
-The automation is designed to support Gaussian 16 calculations
-in a SLURM-managed computing environment, reducing the manual
-overhead associated with preparing, submitting, and monitoring
-computational chemistry jobs.
+The generator prepares Gaussian 16 inputs and SLURM scripts. You transfer
+the files, submit jobs and monitor them on the cluster. The following steps
+use the default paths for the `batch01` example.
 
-Deployment on other HPC systems may require modifications to
-scheduler directives, software paths, and resource allocations.
+1. Copy the local `molecules/gjf_files/batch01/` directory to
+   `$HOME/dft_ml/gjf_files/batch01/` on the cluster. Copy the matching
+   `scripts/txt_files/batch01/` directory to a convenient submission directory.
+   Retain the original inputs and manifest locally. The scripts use the job's
+   `HOME` unless you supply `--user` to target `/home/USER`. Use
+   `--remote-folder` to change the folder name under that home directory.
+2. Load Gaussian 16 according to local instructions before submission.
+   Check that `g16` and `formchk` are available in the batch environment.
+   Each job creates a unique work directory under the first nonempty variable
+   among `DFT_SCRATCH`, `SLURM_TMPDIR` and `TMPDIR`. If the scheduler does
+   not provide suitable storage, export `DFT_SCRATCH` with a writable,
+   absolute scratch path before submitting. Missing or relative paths stop the job.
+3. Inspect the scripts and submit them with `sbatch`. If your site requires
+   an allocation, pass `--account` to `sbatch`. Check job status with `squeue`.
+   Configure any additional scheduler directives locally.
+4. Copy the contents of `$HOME/dft_ml/log_files/batch01/` back to
+   `downloaded_logs/batch01/`, preserving the per-job subdirectories.
+   The parser searches recursively. Include only one log per input.
 
 ## Validate labels and create descriptors
 
 ```bash
-uv run python -m src.dft_parser downloaded_logs molecules/gjf_files/demo/manifest.csv data/labels.csv
+uv run python -m src.dft_parser downloaded_logs/batch01 molecules/gjf_files/batch01/manifest.csv data/labels.csv --id batch01
 uv run python -m src.descriptors data/labels.csv data/features.csv
 ```
 
@@ -95,6 +115,11 @@ including specified stereochemistry. AL uses a separately versioned **input-only
 feature path; see [active learning](active_learning.md). Do not mix protocols.
 
 ## Evaluate
+
+For a frozen final test, skip the two exploratory commands here and go
+directly to [fixed evaluation](#resume-acquisition-and-fixed-evaluation).
+Both examples require at least ten complete, usable molecules after filtering.
+If fewer survive, prepare a larger batch before continuing.
 
 ```bash
 uv run python -m src.ml_analysis data/features.csv --name batch01 --feature-set conj --trees 200 --jobs 1
@@ -123,7 +148,7 @@ confirmation after model/feature selection.
 - `descriptors.py`: explicit descriptor generation; imports perform no file I/O.
 - `run_metadata.py` / `ml_analysis.py`: dataset checks, provenance, evaluation.
 
-See [AUDIT.md](../AUDIT.md) for priorities, limitations and the remaining improvement plan.
+The [archived audit](archive/AUDIT.md) describes earlier implementation decisions.
 Historical notebooks are exploratory records, not maintained workflow entry points.
 
 ## Organic dataset integrity (updated contract)
@@ -163,9 +188,14 @@ folder. No historical training dataset has been retroactively certified.
 ### Resume, acquisition and fixed evaluation
 
 ```bash
+# Optional recovery of interrupted input generation, before running jobs
 uv run python main.py --csv molecules.csv --id batch01 --sample 100 --seed 42 --resume
+
+# Freeze the split before inspecting model performance
 uv run python -m src.splits data/features.csv data/frozen_batch01
 uv run python -m src.ml_analysis data/frozen_batch01/development.csv --name development --cv
+
+# Optional historical audit, only if both label files exist
 uv run python -m src.audit_labels old_labels.csv rebuilt_labels.csv label_changes.csv
 ```
 
@@ -178,7 +208,7 @@ The split command never overwrites an existing split directory. By default it gr
 ring molecules by Murcko scaffold and acyclic molecules by generic whole-molecule
 topology; this is a documented heuristic, not a chemical-similarity guarantee.
 `--random` requests a random split instead. Develop only on `development.csv`; keep
-`final_test.csv` untouched. The analysis command still makes an internal holdout. For a frozen random-forest
+`final_test.csv` untouched. The `--cv` command uses only development folds. For a frozen random-forest
 choice, run `uv run python -m src.final_evaluate data/frozen_batch01/development.csv
 data/frozen_batch01/final_test.csv results/final_batch01 --features conj --trees 200`
 on one line. It fits on all development rows, refuses molecule/protocol overlap
@@ -241,6 +271,7 @@ properties of 134 kilo molecules*, Scientific Data 1, 140022 (2014).
 
 ## Choose QM9, tmQM, or GDB-13
 
+Choose one dataset below. Skip the QM9 download if you already have the raw files.
 Use the common entry point `python -m src.datasets`. Existing `src.qm9` commands
 remain available. Each import writes its own directory and source hashes; do not
 pool these datasets under a common protocol.
@@ -299,13 +330,13 @@ download those large collections. The downloader subcommand remains QM9-specific
 ## Active learning (separate versioned workflow)
 
 See [implementation and reproduction guide](active_learning.md) and
-[gate-by-gate acceptance evidence](active_learning_acceptance.md).
+[archived acceptance checks](archive/active_learning_acceptance.md).
 
 ```bash
 # Offline bounded acceptance; choose a new output directory.
 uv run python -m src.active_learning.smoke --output data/al_smoke
 uv run python -m src.active_learning --help
-# Initialize only after replacing template paths/source hashes with verified files.
+# Optional retrospective run. Configure the QM9 research template as config.json first.
 uv run python -m src.active_learning init config.json data/experiment
 uv run python -m src.active_learning run data/experiment
 uv run python -m src.active_learning finalize data/experiment
@@ -315,8 +346,8 @@ uv run python -m src.active_learning report data/experiment
 The new package adds strict config/provenance, original-input QM9 adaptation, frozen
 four-way random/group partitions, isolated oracles, four paired acquisition strategies,
 shared persisted evaluators, transactional SQLite/resume, and a local prospective
-`select/prepare/ingest/retry` bridge. It never submits jobs or automatically downloads
-data. Prospective validation/final calculations use `__evaluation__` and are separate
+`select/prepare/ingest/retry` bridge. The general CLI requires local inputs and manual job submission. The
+[QM9 example](comparisons.md#quick-start) can download its own inputs. Prospective validation/final calculations use `__evaluation__` and are separate
 overhead. Reports reload saved predictions, not training code. The AL finalizer evaluates saved
 frozen model checkpoints; the legacy final evaluator above still refits RF.
 
@@ -326,6 +357,5 @@ counts while legacy `n_nitroso_noxide` retains frozen historical semantics. Exis
 feature CSVs are not silently reinterpreted or certified. The common registry removes
 duplicated analysis lists, with numeric fingerprint ordering.
 
-The smoke experiment is software validation only. Real QM9 results, live Gaussian/
-SLURM execution, historical-label certification and measured DFT cost savings remain
-external checks. No superiority over random acquisition is assumed or claimed.
+The smoke experiment checks software behavior. The [QM9 benchmark](../results/qm9_active_learning/README.md)
+uses existing labels and does not measure live Gaussian costs or certify historical labels.

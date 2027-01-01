@@ -1,5 +1,7 @@
 # DFT-to-ML project status
 
+> Historical record. Branches, instructions and test counts below refer to the original work. See the [current workflow](../workflows.md) and [comparison guide](../comparisons.md) for runnable examples.
+
 **Active milestone** M03 · Compare predictors on fixed random labels
 **Branch** `milestone/03-predictor-comparison`
 **M02 parent** `milestone/02-diversity-pilot` at `03c2f073b479143166859cabd157af2eeca18455`
@@ -32,7 +34,7 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
 ## 02 · Architect to project manager to Implementer
 
 - M01 remains on the branch above. Prior status commit `fafef5b`.
-  Approved [the specification](specs/M01.md) after comparing all seven
+  Approved [the specification](../specs/M01.md) after comparing all seven
   first-milestone items with the repository and inspecting the first XYZ gap.
   The Architect changed documentation only.
 - Baseline command from entry 01 passed all 46 tests in 90.848 s.
@@ -217,7 +219,7 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
 ## 12 · M02 Architect to project manager to Implementer
 
 - On `milestone/02-diversity-pilot` after `59ed30e`, approved
-  [M02](specs/M02.md) after checking all roadmap section 2 requirements.
+  [M02](../specs/M02.md) after checking all roadmap section 2 requirements.
   Architect wrote the specification only. Use a predeclared 6,000-ID
   development sample, remove M01 sample IDs and local validation/final
   groups in addition to future reservations, and run a single grouped
@@ -391,7 +393,7 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
 ## 22 · M03 Architect to PM to Implementer
 
 - On `milestone/03-predictor-comparison` after `c7f43ef`, the Architect
-  completed [M03](specs/M03.md) before a usage interruption and confirmed
+  completed [M03](../specs/M03.md) before a usage interruption and confirmed
   its completeness on resume. PM approved the six-method specification
   against the revised roadmap. Prioritize the full and matched comparisons.
   Leave the optional PyTorch model out of this run to keep dependencies fixed.
@@ -593,7 +595,7 @@ Keep main unchanged. No PR, merge, publication or M04 without Austin's approval.
 
 ## 33 · M03b Architect to Implementer
 
-- On `milestone/03b-selectedml` at `5e70e9f`, PM approved [M03b](specs/M03b.md)
+- On `milestone/03b-selectedml` at `5e70e9f`, PM approved [M03b](../specs/M03b.md)
   before implementation. The upstream URL and pin, rule precedence,
   3,657-ID union and 31,068 forecasts check out. `git diff --check`
   passed. Input-only reference counts show at least 48 training examples

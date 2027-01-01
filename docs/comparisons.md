@@ -12,7 +12,7 @@ Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Install the locked environ
 uv sync --locked
 ```
 
-Choose any of the three routes from the repository root.
+For either predictor comparison, run the real QM9 example (M01) in the last row. The first two commands are optional independent checks.
 
 | Route | Command |
 |---|---|
@@ -58,7 +58,7 @@ uv run --locked --offline python -m unittest discover -s tests -v
 
 ## QM9 diversity pilot
 
-After the M01 command completes, use a checkout containing M02 to compare
+After the real QM9 example completes, run the diversity pilot (M02) to compare
 MaxMin with a uniform draw from the same high-disagreement shortlist.
 
 ```bash
@@ -82,8 +82,8 @@ validation split. Full-pool random remains the default. See
 
 ## QM9 predictor comparison
 
-After M01 and M02, use a checkout containing M03 and a local xTB 6.7.1
-installation. Start with the timing trial.
+After the real QM9 example and diversity pilot, install xTB 6.7.1 locally.
+Replace the executable path below and start with the timing trial (M03).
 
 ```bash
 uv run --locked python -m src.active_learning.predictor_comparison \

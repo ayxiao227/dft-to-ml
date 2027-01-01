@@ -110,8 +110,8 @@ uv run python -m unittest discover -s tests -v
 
 For real data, follow the [QM9 walkthrough](docs/workflows.md#separate-qm9-benchmark)
 or the [Gaussian workflow](docs/workflows.md#generate-inputs). Gaussian calculations
-require Gaussian 16; the supplied submission scripts target Michigan’s Great Lakes
-cluster and need adjustment for other clusters.
+require Gaussian 16. Review the [SLURM setup](docs/workflows.md#hpc-compatibility)
+before submitting jobs. The scripts inherit the Gaussian environment at submission.
 
 [Earlier plots](results/historical/README.md) are exploratory. Their original datasets and calculation logs are unavailable for reproduction.
 
@@ -121,7 +121,7 @@ cluster and need adjustment for other clusters.
   and evaluation commands.
 - [Active-learning guide](docs/active_learning.md): experiment setup, selection
   strategies, resume behavior, and reports.
-- [Audit and limitations](AUDIT.md): scientific assumptions and remaining checks.
+- [Historical audit](docs/archive/AUDIT.md) and [original acceptance checks](docs/archive/active_learning_acceptance.md).
 
 The implementation is in [`src/`](src/), with configuration templates in
 [`examples/active_learning/`](examples/active_learning/) and regression tests in

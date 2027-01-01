@@ -1,8 +1,10 @@
 # Code quality audit and implementation status
 
+> Historical record. Branches, instructions and test counts below refer to the original work. See the [current workflow](../workflows.md) and [comparison guide](../comparisons.md) for runnable examples.
+
 Current active-learning implementation and verification are documented in
-[the workflow guide](docs/active_learning.md) and
-[acceptance ledger](docs/active_learning_acceptance.md). The original audit below
+[the workflow guide](../active_learning.md) and
+[acceptance ledger](active_learning_acceptance.md). The original audit below
 is historical; the current-status sections supersede its recommendations.
 
 

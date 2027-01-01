@@ -1,5 +1,7 @@
 # Active learning acceptance evidence
 
+> Historical record. Branches, instructions and test counts below refer to the original work. See the [current workflow](../workflows.md) and [comparison guide](../comparisons.md) for runnable examples.
+
 Implementation specification: attached audit, Phase 4, Gates 0–8. The question is
 label/cost efficiency for DFT orbital gaps in eV, not optical gaps or low-gap search.
 No scientific advantage is assumed.
